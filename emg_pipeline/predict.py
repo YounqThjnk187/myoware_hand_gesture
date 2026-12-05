@@ -17,7 +17,7 @@ import pandas as pd
 
 from emg_pipeline import config
 from emg_pipeline.dataset import load_mov, subject_lookup, subject_of
-from emg_pipeline.processing import Calibration
+from emg_pipeline.processing import Calibration, preprocessing_params
 from emg_pipeline.recognizer import recognize
 
 CHANNEL_COLS = ["channel_1", "channel_2", "channel_3"]
@@ -72,6 +72,52 @@ def segments(decisions, gestures):
     return out
 
 
+def compatibility_issues(bundle):
+    """Differences between the bundle's feature/preprocessing settings and the current config."""
+    issues = []
+    if tuple(bundle["feature_names"]) != tuple(config.FEATURE_NAMES):
+        issues.append("feature_names differ")
+    current = preprocessing_params()
+    for k, v in bundle.get("preprocessing", {}).items():
+        if k in current and tuple(np.atleast_1d(v)) != tuple(np.atleast_1d(current[k])):
+            issues.append("{} = {} (config {})".format(k, v, current[k]))
+    return issues
+
+
+def describe_model(bundle):
+    """One-line description of what the bundle was trained on (older bundles have no training metadata)."""
+    training = bundle.get("training")
+    if training is None:
+        return "{} (split by {})".format(bundle["model_name"].upper(), bundle["split"])
+    if training["scope"] == "train_partition":
+        return "{} (evaluation model, train partition of {} split: {} trials)".format(
+            bundle["model_name"].upper(), bundle["split"], training["n_trials"])
+    return "{} (production, {}: {} trials / {} windows; held-out estimate from {} split)".format(
+        bundle["model_name"].upper(), training["scope"], training["n_trials"], training["n_windows"], bundle["split"])
+
+
+def training_note(bundle, mov, trial):
+    """Message about whether dataset trial (mov, trial) was used to fit the bundle's model, or None."""
+    key = (mov, trial)
+    if key in set(map(tuple, bundle.get("excluded_trials", ()))):
+        return "Note: Mov{} trial {} was excluded from training (duplicate recording with a conflicting label)".format(
+            mov, trial)
+    if "trained_trials" in bundle:
+        if key not in set(map(tuple, bundle["trained_trials"])):
+            return None
+        if bundle["training"]["scope"] == "train_partition":
+            return "Note: Mov{} trial {} was used for training; held-out trials are listed in {}".format(
+                mov, trial, bundle["evaluation"]["report"])
+        return ("Note: Mov{} trial {} was used for training: this production model was fit on every valid trial, "
+                "so no dataset trial is unseen. Independent metrics are in {} (evaluation section)".format(
+                    mov, trial, bundle["evaluation"]["report"]))
+    # Bundles saved before training metadata existed: test_trials = held-out trials.
+    if key not in set(map(tuple, bundle["test_trials"])):
+        return "Note: Mov{} trial {} was used for training; held-out examples are listed in {}".format(
+            mov, trial, config.REPORT_PATH.name)
+    return None
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     src = parser.add_mutually_exclusive_group(required=True)
@@ -88,15 +134,19 @@ def main(argv=None):
 
     bundle = joblib.load(args.model)
     gestures = bundle["gestures"]
+    mismatch = compatibility_issues(bundle)
+    if mismatch:
+        print("Warning: model was trained with different settings than emg_pipeline/config.py: {}".format(
+            "; ".join(mismatch)))
     raw, true_label, subject = load_input(args)
 
     if subject is not None and subject in bundle["calibrations"]:
         calib, src = Calibration(bundle["calibrations"][subject]), "subject {}".format(subject)
     else:
         calib, src = Calibration(bundle["global_calibration"]), "global (unknown or held-out subject)"
-    if args.mov is not None and (args.mov, args.trial) not in set(map(tuple, bundle["test_trials"])):
-        print("Note: Mov{} trial {} was used for training; held-out examples are listed in {}".format(
-            args.mov, args.trial, config.REPORT_PATH.name))
+    note = training_note(bundle, args.mov, args.trial) if args.mov is not None else None
+    if note:
+        print(note)
     if args.save_input:
         out = pd.DataFrame(raw.T, columns=CHANNEL_COLS)
         out.insert(0, "sample", np.arange(len(out)))
@@ -108,8 +158,8 @@ def main(argv=None):
     print("Calibration: {}  scale {}".format(src, np.round(calib.scale, 4).tolist()))
 
     result = recognize(bundle["model"], raw, calib)
-    print("Model: {} (split by {})  windows: {} x {} ms, step {} ms, vote {}, min proba {}".format(
-        bundle["model_name"].upper(), bundle["split"], len(result["decisions"]),
+    print("Model: {}  windows: {} x {} ms, step {} ms, vote {}, min proba {}".format(
+        describe_model(bundle), len(result["decisions"]),
         config.WINDOW * 1000 // config.FS, config.STEP * 1000 // config.FS, config.VOTE_N, config.MIN_PROBA))
 
     print("\nTimeline of stable decisions:")

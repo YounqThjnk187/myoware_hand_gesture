@@ -91,3 +91,10 @@ def extract_features(w):
 def recording_features(raw, calib):
     """raw (channels, time) at FS -> (n_windows, n_features)."""
     return extract_features(sliding_windows(calib.apply(filter_emg(raw))))
+
+
+def preprocessing_params():
+    """Config values the features and decisions depend on; a model must be used with the same values."""
+    keys = ("FS", "N_CHANNELS", "NOTCH_HZ", "NOTCH_Q", "BANDPASS_HZ", "BUTTER_ORDER", "TRANSIENT", "CALIB_PERCENTILE",
+            "WINDOW", "STEP", "ZC_THRESHOLD", "SSC_THRESHOLD", "AR_ORDER", "VOTE_N", "MIN_PROBA")
+    return {k: getattr(config, k) for k in keys}
