@@ -1,4 +1,4 @@
-"""Tests for the six-image Mov1 sEMG visualization."""
+"""Tests for the Mov1 sEMG processing-stage visualizations."""
 
 import contextlib
 import io
@@ -16,16 +16,8 @@ import matplotlib.pyplot as plt  # noqa: E402
 import numpy as np  # noqa: E402
 import pandas as pd  # noqa: E402
 import scipy.io  # noqa: E402
-from scipy import signal  # noqa: E402
 
 from emg_pipeline import config, plot_signals, processing  # noqa: E402
-
-
-class FixedProbabilityModel:
-    classes_ = np.arange(len(config.GESTURES))
-
-    def predict_proba(self, features):
-        return np.tile([0.05, 0.05, 0.8, 0.05, 0.05], (len(features), 1))
 
 
 def run(argv):
@@ -54,43 +46,23 @@ class PlotSignalsTest(unittest.TestCase):
         stages = plot_signals.processing_stages(self.raw)
         expected = processing.filter_emg(self.raw)
         np.testing.assert_allclose(stages["filtered"], expected, rtol=0, atol=1e-12)
-        notch, bandpass = plot_signals.split_filter()
-        np.testing.assert_array_equal(np.vstack([notch, bandpass]), processing.SOS)
-        dc = self.raw - self.raw[:, :config.TRANSIENT].mean(axis=1, keepdims=True)
-        np.testing.assert_allclose(stages["notch"], signal.sosfilt(notch, dc, axis=-1))
 
-    def test_analysis_uses_configured_windows_features_and_vote(self):
-        stages = plot_signals.processing_stages(self.raw)
-        calibrated = stages["filtered"] / np.array([0.5, 1.0, 2.0])[:, None]
-        result = plot_signals.analyze(FixedProbabilityModel(), calibrated)
-        self.assertEqual(result["windows"].shape, (81, 3, config.WINDOW))
-        self.assertEqual(result["features"].shape, (81, len(config.FEATURE_NAMES)))
-        self.assertEqual(result["probabilities"].shape, (81, len(config.GESTURES)))
-        np.testing.assert_array_equal(result["stable"], np.r_[-1, np.full(80, 2)])
-        self.assertEqual(result["final"], 2)
-
-    def test_make_figures_returns_six_descriptive_images(self):
-        stages = plot_signals.processing_stages(self.raw)
+    def test_make_figures_returns_four_signal_stages_and_feature_heatmap(self):
         calibration = plot_signals.Calibration([0.5, 1.0, 2.0])
-        bundle = {
-            "model": FixedProbabilityModel(),
-            "model_name": "demo",
-            "gestures": config.GESTURES,
-            "training": {"scope": "all_valid_trials", "n_trials": 1994, "n_windows": 161514},
-        }
-        figures = plot_signals.make_figures(1, self.raw, calibration, "global", bundle)
-        self.assertEqual(len(figures), 6)
+        figures = plot_signals.make_figures(1, self.raw, calibration, "global")
+        self.assertEqual(len(figures), 5)
         titles = [figure._suptitle.get_text() for figure in figures]
-        self.assertIn("01 / 06 — Raw sEMG input", titles[0])
-        self.assertIn("02 / 06 — DC offset removal", titles[1])
-        self.assertIn("03 / 06 — 50 Hz notch filter", titles[2])
-        self.assertIn("04 / 06 — Bandpass filtering", titles[3])
-        self.assertIn("05 / 06 — Amplitude calibration", titles[4])
-        self.assertIn("06 / 06 — Features", titles[5])
+        self.assertIn("01 / 05 — Raw EMG", titles[0])
+        self.assertIn("02 / 05 — Filtered EMG", titles[1])
+        self.assertIn("03 / 05 — Amplitude-calibrated EMG", titles[2])
+        self.assertIn("04 / 05 — Sliding windows", titles[3])
+        self.assertIn("05 / 05 — Extracted features", titles[4])
+        heatmap = figures[4].axes[0].images[0].get_array()
+        self.assertEqual(heatmap.shape, (len(config.FEATURE_NAMES), 81))
         for figure in figures:
             plt.close(figure)
 
-    def test_cli_writes_exactly_six_mov1_images(self):
+    def test_cli_writes_four_signal_images_and_feature_heatmap(self):
         tmp = Path(tempfile.mkdtemp())
         try:
             data_dir = tmp / "dataset"
@@ -106,12 +78,8 @@ class PlotSignalsTest(unittest.TestCase):
             ).to_csv(index_path, index=False)
             model_path = tmp / "model.joblib"
             joblib.dump({
-                "model": FixedProbabilityModel(),
-                "model_name": "test",
-                "gestures": config.GESTURES,
                 "global_calibration": [1.0, 1.0, 1.0],
                 "calibrations": {1: [1.0, 1.0, 1.0]},
-                "training": {"scope": "all_valid_trials", "n_trials": 1, "n_windows": 21},
             }, model_path)
 
             patches = [
@@ -129,8 +97,9 @@ class PlotSignalsTest(unittest.TestCase):
                     patcher.stop()
 
             self.assertEqual(code, 0, stderr)
-            self.assertEqual(len(list(out_dir.glob("*.png"))), 6)
-            self.assertEqual(len(stdout.splitlines()), 6)
+            self.assertEqual(len(list(out_dir.glob("*.png"))), 5)
+            self.assertEqual(len(stdout.splitlines()), 5)
+            self.assertTrue(any(path.name.endswith("_05_features.png") for path in out_dir.glob("*.png")))
             self.assertFalse((data_dir / "Mov2.mat").exists())
         finally:
             shutil.rmtree(tmp, ignore_errors=True)

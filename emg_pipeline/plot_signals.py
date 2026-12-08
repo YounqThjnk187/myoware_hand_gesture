@@ -1,33 +1,29 @@
-"""Plot one Mov1 trial through six stages of the sEMG pipeline.
+"""Plot one Mov1 trial at the main signal-processing stages.
 
 Run from the repository root:
     python -m emg_pipeline.plot_signals --trial 97
 
-The command writes six detailed PNGs: raw input, DC removal, notch filtering,
-bandpass/transient removal, calibration/windowing, and features/prediction.
+The command writes five PNGs: raw EMG, filtered EMG, calibrated EMG,
+window segmentation, and the extracted features.
 """
 
 import argparse
-import sys
 from pathlib import Path
 
 import joblib
 import matplotlib
 import numpy as np
 import scipy.io
-from matplotlib.colors import BoundaryNorm, ListedColormap
 from scipy import signal
 
 from emg_pipeline import config, processing
 from emg_pipeline.dataset import subject_lookup
 from emg_pipeline.processing import Calibration
-from emg_pipeline.recognizer import vote
 
 TRIALS_PER_MOV = 400
 MOV = 1
 CHANNEL_COLORS = ("tab:blue", "tab:orange", "tab:green")
 CHANNEL_NAMES = ("Channel 1", "Channel 2", "Channel 3")
-UNCERTAIN_COLOR = "0.75"
 
 
 class PlotError(Exception):
@@ -70,7 +66,7 @@ def split_filter():
 
 
 def processing_stages(raw):
-    """Compute each causal filter stage without changing the production preprocessing."""
+    """Compute filter stages and verify the final output matches production preprocessing."""
     raw = np.asarray(raw, dtype=np.float64)
     dc_offset = raw[:, :config.TRANSIENT].mean(axis=-1)
     dc = raw - dc_offset[:, None]
@@ -80,33 +76,24 @@ def processing_stages(raw):
     filtered = bandpass[:, config.TRANSIENT:]
     expected = processing.filter_emg(raw)
     np.testing.assert_allclose(filtered, expected, rtol=0, atol=1e-12)
-    return {
-        "raw": raw,
-        "dc_offset": dc_offset,
-        "dc": dc,
-        "notch": notched,
-        "bandpass": bandpass,
-        "filtered": filtered,
-    }
+    return {"raw": raw, "bandpass": bandpass, "filtered": filtered}
 
 
 def load_bundle(model_path):
-    """Load and minimally validate the classifier/calibration bundle."""
+    """Load the model bundle that supplies the pipeline's calibration scales."""
     path = Path(model_path)
     if not path.exists():
         raise PlotError("model bundle not found: {}".format(path))
     bundle = joblib.load(str(path))
-    required = ("model", "model_name", "gestures", "global_calibration", "calibrations")
+    required = ("global_calibration", "calibrations")
     missing = [key for key in required if key not in bundle]
     if missing:
         raise PlotError("model bundle is missing required fields: {}".format(", ".join(missing)))
-    if tuple(bundle["gestures"]) != tuple(config.GESTURES):
-        raise PlotError("model gesture labels do not match emg_pipeline.config")
     return bundle
 
 
 def resolve_calibration(bundle, trial, use_global):
-    """Use the exact subject scale from the trial index, or the explicitly selected global scale."""
+    """Use the trial's subject scale, or the explicitly selected global scale."""
     if use_global:
         return Calibration(bundle["global_calibration"]), "global"
     lookup = subject_lookup()
@@ -121,43 +108,6 @@ def resolve_calibration(bundle, trial, use_global):
     if scale is None:
         raise PlotError("model has no calibration for subject {}; pass --global-calibration".format(subject))
     return Calibration(scale), "subject {}".format(subject)
-
-
-def analyze(model, calibrated):
-    """Run the same windows, features, probability threshold and voting used by recognition."""
-    windows = processing.sliding_windows(calibrated)
-    features = processing.extract_features(windows)
-    probabilities = np.asarray(model.predict_proba(features))
-    classes = np.asarray(model.classes_)
-    if probabilities.shape != (len(features), len(classes)):
-        raise PlotError("model returned unexpected probability shape {}".format(probabilities.shape))
-    if not np.isfinite(probabilities).all():
-        raise PlotError("model returned non-finite probabilities")
-    if not np.all(np.isin(classes, np.arange(len(config.GESTURES)))):
-        raise PlotError("model class ids do not match configured gesture labels")
-
-    per_window = []
-    for probability in probabilities:
-        index = int(np.argmax(probability))
-        per_window.append(int(classes[index]) if probability[index] >= config.MIN_PROBA else None)
-    stable = vote(probabilities, classes)
-    valid = [int(label) for label in stable if label is not None]
-    final = None
-    share = 0.0
-    if valid:
-        labels, counts = np.unique(valid, return_counts=True)
-        final = int(labels[np.argmax(counts)])
-        share = float(np.max(counts) / len(stable))
-    return {
-        "windows": windows,
-        "features": features,
-        "probabilities": probabilities,
-        "classes": classes,
-        "per_window": np.asarray([-1 if label is None else label for label in per_window]),
-        "stable": np.asarray([-1 if label is None else label for label in stable]),
-        "final": final,
-        "share": share,
-    }
 
 
 def _time(n, offset=0):
@@ -179,10 +129,10 @@ def _channel_legend(fig):
     fig.legend(handles=handles, loc="upper right", ncol=1, fontsize=8)
 
 
-def _signal_axes(title, description, rows=3, figsize=(13, 9)):
+def _signal_axes(title, description, figsize=(13, 9)):
     import matplotlib.pyplot as plt
 
-    fig, axes = plt.subplots(rows, 1, figsize=figsize, sharex=True, squeeze=False)
+    fig, axes = plt.subplots(config.N_CHANNELS, 1, figsize=figsize, sharex=True, squeeze=False)
     axes = axes[:, 0]
     _header(fig, title, description)
     _channel_legend(fig)
@@ -194,223 +144,153 @@ def _signal_axes(title, description, rows=3, figsize=(13, 9)):
     return fig, axes
 
 
-def image_raw(trial, stages):
-    raw = stages["raw"]
+def image_raw(trial, raw):
     fig, axes = _signal_axes(
-        "01 / 06 — Raw sEMG input | Mov1, trial {}".format(trial),
-        "Input before pipeline processing. Shape: {} channels × {} samples; sampling rate: {} Hz; duration: "
-        "{:.3f} s. Blue = channel 1, orange = channel 2, green = channel 3. "
+        "01 / 05 — Raw EMG | Mov1, trial {}".format(trial),
+        "Unprocessed input: {} channels × {} samples at {} Hz ({:.3f} s). "
         "This trial's dataset label is Fist.".format(
             raw.shape[0], raw.shape[1], config.FS, raw.shape[1] / config.FS))
     t = _time(raw.shape[-1])
     for ch, ax in enumerate(axes):
         ax.plot(t, raw[ch], color=CHANNEL_COLORS[ch], lw=0.55)
-        ax.set_ylabel("{}\n{}".format(CHANNEL_NAMES[ch], config.CHANNEL_NAMES[ch]), fontsize=8)
     return fig
 
 
-def image_dc(trial, stages):
-    raw, dc = stages["raw"], stages["dc"]
+def image_filtered(trial, stages):
+    import matplotlib.pyplot as plt
+
+    raw, filtered = stages["raw"], stages["filtered"]
     fig, axes = _signal_axes(
-        "02 / 06 — DC offset removal | Mov1, trial {}".format(trial),
-        "For each channel, offset[c] = mean(raw[c, 0:{}]) over the first {} samples; "
-        "x_dc[c,n] = raw[c,n] − offset[c]. Offsets (Ch1, Ch2, Ch3): {}. "
-        "Dashed gray = input; solid channel color = after DC removal.".format(
-            config.TRANSIENT, config.TRANSIENT, np.array2string(stages["dc_offset"], precision=5)))
-    t = _time(raw.shape[-1])
+        "02 / 05 — Filtered EMG | Mov1, trial {}".format(trial),
+        "Production filter chain: remove the mean of the first {} samples, apply a {} Hz notch "
+        "and a {}–{} Hz Butterworth bandpass (order {}), then discard the first {} samples "
+        "({:.3f} s) of filter transient. Gray = raw input; colored = retained filtered signal.".format(
+            config.TRANSIENT, config.NOTCH_HZ, config.BANDPASS_HZ[0], config.BANDPASS_HZ[1],
+            config.BUTTER_ORDER, config.TRANSIENT, config.TRANSIENT / config.FS))
+    raw_time = _time(raw.shape[-1])
+    filtered_time = _time(filtered.shape[-1], config.TRANSIENT)
     for ch, ax in enumerate(axes):
-        ax.plot(t, raw[ch], color="0.55", ls="--", lw=0.6, label="before DC removal")
-        ax.plot(t, dc[ch], color=CHANNEL_COLORS[ch], lw=0.65, label="after DC removal")
+        ax.plot(raw_time, raw[ch], color="0.7", lw=0.5, label="raw")
+        ax.plot(filtered_time, filtered[ch], color=CHANNEL_COLORS[ch], lw=0.7, label="filtered")
+        ax.axvspan(0, config.TRANSIENT / config.FS, color="red", alpha=0.08)
         ax.legend(loc="upper right", fontsize=7)
     return fig
 
 
-def image_notch(trial, stages):
-    import matplotlib.pyplot as plt
-
-    fig, axes = plt.subplots(config.N_CHANNELS, 2, figsize=(14, 9), squeeze=False)
-    _header(fig, "03 / 06 — 50 Hz notch filter | Mov1, trial {}".format(trial),
-            "Causal IIR notch: center = {:.1f} Hz, Q = {:.1f}; SOS filtering via sosfilt. "
-            "Left: time-domain input after DC removal (dashed) and notch output (solid). "
-            "Right: Welch PSD after the initial {} transient samples; the 50 Hz component should be attenuated. "
-            "PSD unit: dataset-units²/Hz.".format(config.NOTCH_HZ, config.NOTCH_Q, config.TRANSIENT))
-    t = _time(stages["dc"].shape[-1])
-    for ch in range(config.N_CHANNELS):
-        before = stages["dc"][ch]
-        after = stages["notch"][ch]
-        axes[ch, 0].plot(t, before, color="0.55", ls="--", lw=0.55, label="DC removed")
-        axes[ch, 0].plot(t, after, color=CHANNEL_COLORS[ch], lw=0.65, label="after notch")
-        axes[ch, 0].set_ylabel(CHANNEL_NAMES[ch])
-        axes[ch, 0].grid(alpha=0.25)
-        f, p_before = signal.welch(before[config.TRANSIENT:], fs=config.FS,
-                                   nperseg=min(config.FS, len(before) - config.TRANSIENT))
-        _, p_after = signal.welch(after[config.TRANSIENT:], fs=config.FS,
-                                  nperseg=min(config.FS, len(after) - config.TRANSIENT))
-        axes[ch, 1].semilogy(f, p_before, color="0.55", ls="--", lw=0.8, label="DC removed")
-        axes[ch, 1].semilogy(f, p_after, color=CHANNEL_COLORS[ch], lw=0.9, label="after notch")
-        axes[ch, 1].axvline(config.NOTCH_HZ, color="red", ls=":", lw=0.9)
-        axes[ch, 1].set_xlim(0, config.FS / 2)
-        axes[ch, 1].set_ylabel("PSD (units²/Hz)")
-        axes[ch, 1].grid(alpha=0.25, which="both")
-    axes[-1, 0].set_xlabel("Time (seconds)")
-    axes[-1, 1].set_xlabel("Frequency (Hz)")
-    axes[0, 0].legend(loc="upper right", fontsize=7)
-    axes[0, 1].legend(loc="upper right", fontsize=7)
-    fig.text(0.5, 0.88, "Waveform before / after notch", ha="center", fontsize=9)
-    fig.text(0.75, 0.88, "Power spectral density", ha="center", fontsize=9)
-    fig.subplots_adjust(left=0.09, right=0.98, top=0.83, bottom=0.12, hspace=0.3, wspace=0.18)
-    return fig
-
-
-def image_bandpass(trial, stages):
-    import matplotlib.pyplot as plt
-
+def image_calibrated(trial, filtered, calibrated, calibration, calibration_source):
     fig, axes = _signal_axes(
-        "04 / 06 — Bandpass filtering and transient removal | Mov1, trial {}".format(trial),
-        "After notch, apply causal Butterworth bandpass: order {}, passband {}–{} Hz. "
-        "The first {} samples ({:.3f} s) are discarded as filter transient. "
-        "Dashed gray = full bandpass output; colored line = retained output, aligned to original time. "
-        "The retained signal is exactly processing.filter_emg(raw).".format(
-            config.BUTTER_ORDER, config.BANDPASS_HZ[0], config.BANDPASS_HZ[1],
-            config.TRANSIENT, config.TRANSIENT / config.FS))
-    t = _time(stages["bandpass"].shape[-1])
-    cut = config.TRANSIENT / config.FS
+        "03 / 05 — Amplitude-calibrated EMG | Mov1, trial {}".format(trial),
+        "Per-channel calibration: x_cal[c,n] = x_filtered[c,n] / scale[c]. "
+        "Scale source: {}; scale (Ch1, Ch2, Ch3) = {}. Dashed gray = filtered input; "
+        "colored = calibrated signal.".format(
+            calibration_source, np.array2string(calibration.scale, precision=5)))
+    t = _time(filtered.shape[-1], config.TRANSIENT)
     for ch, ax in enumerate(axes):
-        ax.plot(t, stages["bandpass"][ch], color="0.65", ls="--", lw=0.55, label="before transient crop")
-        ax.plot(_time(stages["filtered"].shape[-1], config.TRANSIENT), stages["filtered"][ch],
-                color=CHANNEL_COLORS[ch], lw=0.7, label="retained output")
-        ax.axvspan(0, cut, color="red", alpha=0.1, label="discarded transient" if ch == 0 else None)
-        ax.set_xlim(0, t[-1])
+        ax.plot(t, filtered[ch], color="0.6", ls="--", lw=0.55, label="filtered")
+        ax.plot(t, calibrated[ch], color=CHANNEL_COLORS[ch], lw=0.65, label="calibrated")
         ax.legend(loc="upper right", fontsize=7)
     return fig
 
 
-def image_calibration_windows(trial, stages, calibration, calibration_source):
+def image_windowed(trial, calibrated, windows):
     import matplotlib.pyplot as plt
 
-    calibrated = calibration.apply(stages["filtered"])
-    windows = processing.sliding_windows(calibrated)
-    fig, axes = plt.subplots(4, 1, figsize=(13, 10), sharex=True, squeeze=False)
+    fig, axes = plt.subplots(config.N_CHANNELS + 1, 1, figsize=(13, 10), sharex=True, squeeze=False)
     axes = axes[:, 0]
-    _header(fig, "05 / 06 — Amplitude calibration and sliding windows | Mov1, trial {}".format(trial),
-            "Calibration: x_cal[c,n] = x_filtered[c,n] / scale[c]. Source: {}; scale (Ch1, Ch2, Ch3) = {}. "
-            "Window = {} samples ({} ms), step = {} samples ({} ms), overlap = {}%; "
-            "this trial produces {} windows. Top panels: filtered input (dashed) versus calibrated signal (solid). "
-            "Bottom: every window's span; neighboring windows overlap.".format(
-                calibration_source, np.array2string(calibration.scale, precision=5),
-                config.WINDOW, config.WINDOW * 1000 // config.FS,
-                config.STEP, config.STEP * 1000 // config.FS,
-                int(100 * (config.WINDOW - config.STEP) / config.WINDOW), len(windows)))
-    t = _time(stages["filtered"].shape[-1], config.TRANSIENT)
-    for ch in range(config.N_CHANNELS):
-        axes[ch].plot(t, stages["filtered"][ch], color="0.6", ls="--", lw=0.55, label="before calibration")
-        axes[ch].plot(t, calibrated[ch], color=CHANNEL_COLORS[ch], lw=0.65, label="after calibration")
-        axes[ch].set_ylabel(CHANNEL_NAMES[ch])
-        axes[ch].grid(alpha=0.25)
-        axes[ch].legend(loc="upper right", fontsize=7)
-
-    starts = (config.TRANSIENT + np.arange(len(windows)) * config.STEP) / config.FS
-    ends = starts + config.WINDOW / config.FS
-    axes[3].hlines(np.arange(len(windows)), starts, ends, color="tab:blue", lw=0.7)
-    axes[3].set_ylim(len(windows), -1)
-    axes[3].set_ylabel("Window index")
-    axes[3].set_yticks([0, len(windows) - 1])
-    axes[3].grid(alpha=0.2)
-    axes[-1].set_xlabel("Time from start of original recording (seconds)")
-    fig.subplots_adjust(left=0.12, right=0.97, top=0.86, bottom=0.13, hspace=0.24)
-    return fig, calibrated, windows
-
-
-def image_features_prediction(trial, bundle, output):
-    import matplotlib.pyplot as plt
-
-    fig, axes = plt.subplots(3, 1, figsize=(14, 12), squeeze=False)
-    axes = axes[:, 0]
-    classes = output["classes"]
-    times = (config.TRANSIENT + np.arange(len(output["windows"])) * config.STEP + config.WINDOW) / config.FS
-    features = output["features"]
-    deviation = features.std(axis=0)
-    display = (features - features.mean(axis=0)) / np.where(deviation > 0, deviation, 1.0)
-    image = axes[0].imshow(display.T, aspect="auto", interpolation="nearest", origin="lower",
-                           extent=(times[0], times[-1], -0.5, len(config.FEATURE_NAMES) - 0.5),
-                           cmap="coolwarm")
-    axes[0].set_yticks(np.arange(len(config.FEATURE_NAMES)))
-    axes[0].set_yticklabels(config.FEATURE_NAMES, fontsize=6)
-    axes[0].set_ylabel("Feature")
-    axes[0].set_title("33 features × {} windows (z-score is for display only)".format(len(features)))
-    fig.colorbar(image, ax=axes[0], label="within-trial feature z-score")
-
-    colors = plt.get_cmap("tab10").colors[:len(config.GESTURES)]
-    for col, class_id in enumerate(classes):
-        axes[1].plot(times, output["probabilities"][:, col], color=colors[int(class_id)],
-                     label=config.GESTURES[int(class_id)], lw=1.0)
-    axes[1].axhline(config.MIN_PROBA, color="black", ls=":", lw=0.9,
-                    label="confidence threshold = {:.2f}".format(config.MIN_PROBA))
-    axes[1].set_ylim(0, 1)
-    axes[1].set_ylabel("Probability")
-    axes[1].set_title("Classifier probabilities for each 200 ms window")
-    axes[1].legend(loc="upper right", ncol=3, fontsize=8)
-    axes[1].grid(alpha=0.25)
-
-    labels = config.GESTURES
-    palette = [UNCERTAIN_COLOR] + list(colors)
-    cmap = ListedColormap(palette)
-    norm = BoundaryNorm(np.arange(-1.5, len(labels) + 0.5, 1), cmap.N)
-    left = times[0] - config.STEP / (2 * config.FS)
-    right = times[-1] + config.STEP / (2 * config.FS)
-    axes[2].imshow(np.vstack([output["per_window"], output["stable"]]), aspect="auto",
-                   interpolation="nearest", origin="upper", extent=(left, right, 2, 0), cmap=cmap, norm=norm)
-    axes[2].set_yticks([0.5, 1.5])
-    axes[2].set_yticklabels(["per-window", "after voting"])
-    axes[2].set_xlabel("Time from start of original recording (seconds)")
-    axes[2].set_title("Gray = uncertain; color = predicted gesture after confidence threshold / vote")
-    final = output["final"]
-    name = "none (no confident decisions)" if final is None else labels[final]
-    training = bundle.get("training", {})
-    train_desc = "{}; {} trials / {} windows".format(
-        training.get("scope", bundle.get("training_scope", "training scope unknown")),
-        training.get("n_trials", "n/a"), training.get("n_windows", "n/a"))
     _header(
         fig,
-        "06 / 06 — Features → classifier → confidence → voting | Mov1, trial {}".format(trial),
-        "Model: {} ({}) | final prediction: {} ({:.0%} of all windows) | true dataset label: Fist. "
-        "Post-processing: argmax probability must be ≥ {:.2f}; majority vote over {} windows; "
-        "final label is the most frequent stable decision. Model training: {}. "
-        "This dataset trial may have been used for model fitting; this plot illustrates inference, "
-        "not an independent accuracy measurement.".format(
-            bundle["model_name"].upper(), type(bundle["model"]).__name__, name, output["share"],
-            config.MIN_PROBA, config.VOTE_N, train_desc))
-    fig.subplots_adjust(left=0.14, right=0.92, top=0.88, bottom=0.12, hspace=0.45)
+        "04 / 05 — Sliding windows | Mov1, trial {}".format(trial),
+        "Calibrated signal divided into {} ms windows with a {} ms step ({}% overlap); "
+        "{} windows total. The first five windows are shaded on the signal plots; "
+        "the bottom timeline shows every window.".format(
+            config.WINDOW * 1000 // config.FS,
+            config.STEP * 1000 // config.FS,
+            int(100 * (config.WINDOW - config.STEP) / config.WINDOW),
+            len(windows)))
+    t = _time(calibrated.shape[-1], config.TRANSIENT)
+    starts = (config.TRANSIENT + np.arange(len(windows)) * config.STEP) / config.FS
+    ends = starts + config.WINDOW / config.FS
+    for ch in range(config.N_CHANNELS):
+        axes[ch].plot(t, calibrated[ch], color=CHANNEL_COLORS[ch], lw=0.65)
+        for start, end in zip(starts[:5], ends[:5]):
+            axes[ch].axvspan(start, end, color="tab:purple", alpha=0.08)
+        axes[ch].set_ylabel(CHANNEL_NAMES[ch], fontsize=8)
+        axes[ch].grid(alpha=0.25)
+
+    axes[-1].hlines(np.arange(len(windows)), starts, ends, color="tab:purple", lw=0.7)
+    axes[-1].set_ylim(len(windows), -1)
+    axes[-1].set_ylabel("Window index")
+    axes[-1].set_yticks([0, len(windows) - 1])
+    axes[-1].grid(alpha=0.2)
+    axes[-1].set_xlabel("Time from start of original recording (seconds)")
+    fig.subplots_adjust(left=0.12, right=0.97, top=0.86, bottom=0.13, hspace=0.24)
     return fig
 
 
-def make_figures(trial, raw, calibration, calibration_source, bundle):
-    """Create exactly six figures, one for each high-level pipeline phase."""
+def image_features(trial, features, n_windows):
+    import matplotlib.pyplot as plt
+
+    if features.shape[1] != len(config.FEATURE_NAMES):
+        raise PlotError("expected {} features, got {}".format(len(config.FEATURE_NAMES), features.shape[1]))
+    if not np.isfinite(features).all():
+        raise PlotError("extracted features contain NaN or Inf")
+
+    mean = features.mean(axis=0)
+    deviation = features.std(axis=0)
+    display = (features - mean) / np.where(deviation > 0, deviation, 1.0)
+    fig, ax = plt.subplots(figsize=(15, 10))
+    _header(
+        fig,
+        "05 / 05 — Extracted features | Mov1, trial {}".format(trial),
+        "Heatmap of {} features over {} windows. Each feature is z-scored across this trial for display "
+        "only because feature units and ranges differ; the classifier still receives the original feature "
+        "values. Color scale is limited to ±3 standard deviations.".format(features.shape[1], n_windows))
+    image = ax.imshow(
+        display.T,
+        aspect="auto",
+        interpolation="nearest",
+        origin="lower",
+        extent=(-0.5, n_windows - 0.5, -0.5, len(config.FEATURE_NAMES) - 0.5),
+        cmap="coolwarm",
+        vmin=-3,
+        vmax=3,
+    )
+    ax.set_yticks(np.arange(len(config.FEATURE_NAMES)))
+    ax.set_yticklabels(config.FEATURE_NAMES, fontsize=7)
+    for boundary in (len(config.FEATURES), 2 * len(config.FEATURES)):
+        ax.axhline(boundary - 0.5, color="black", lw=0.8)
+    ax.set_xlabel("Window index")
+    ax.set_ylabel("Feature (grouped by channel)")
+    ax.set_title("33 features × {} windows (z-score for display only)".format(n_windows))
+    fig.colorbar(image, ax=ax, label="Within-trial feature z-score")
+    fig.subplots_adjust(left=0.18, right=0.9, top=0.88, bottom=0.12)
+    return fig
+
+
+def make_figures(trial, raw, calibration, calibration_source):
+    """Create four signal-stage figures and one feature-summary figure."""
     stages = processing_stages(raw)
     calibrated = calibration.apply(stages["filtered"])
-    output = analyze(bundle["model"], calibrated)
-    figures = [
-        image_raw(trial, stages),
-        image_dc(trial, stages),
-        image_notch(trial, stages),
-        image_bandpass(trial, stages),
+    windows = processing.sliding_windows(calibrated)
+    features = processing.extract_features(windows)
+    return [
+        image_raw(trial, raw),
+        image_filtered(trial, stages),
+        image_calibrated(trial, stages["filtered"], calibrated, calibration, calibration_source),
+        image_windowed(trial, calibrated, windows),
+        image_features(trial, features, len(windows)),
     ]
-    calibration_figure, _, _ = image_calibration_windows(
-        trial, stages, calibration, calibration_source)
-    figures.append(calibration_figure)
-    figures.append(image_features_prediction(trial, bundle, output))
-    return figures
 
 
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--trial", type=int, required=True, help="1-based trial number from Mov1.mat (1-400)")
-    parser.add_argument("--model", default=str(config.MODEL_PATH), help="trained bundle for calibration and prediction")
+    parser.add_argument("--model", default=str(config.MODEL_PATH), help="trained bundle for calibration")
     parser.add_argument("--global-calibration", action="store_true",
                         help="use model's global scale instead of subject calibration")
-    parser.add_argument("--output-dir", help="directory for six PNGs (default: artifacts/emg_pipeline/plots)")
+    parser.add_argument("--output-dir", help="directory for five PNGs (default: artifacts/emg_pipeline/plots)")
     parser.add_argument("--dpi", type=int, default=140)
-    parser.add_argument("--show", action="store_true", help="also open the six figures in a desktop window")
+    parser.add_argument("--show", action="store_true", help="also open the figures in a desktop window")
     args = parser.parse_args(argv)
     if not 1 <= args.trial <= TRIALS_PER_MOV:
         parser.error("--trial must be between 1 and {}".format(TRIALS_PER_MOV))
@@ -425,17 +305,16 @@ def main(argv=None):
         bundle = load_bundle(args.model)
         calibration, source = resolve_calibration(bundle, args.trial, args.global_calibration)
         raw = load_trial(args.trial)
-        figures = make_figures(args.trial, raw, calibration, source, bundle)
+        figures = make_figures(args.trial, raw, calibration, source)
         output_dir = Path(args.output_dir or config.OUT_DIR / "plots")
         output_dir.mkdir(parents=True, exist_ok=True)
         stem = "mov1_trial{:03d}".format(args.trial)
         names = (
-            "01_raw_input",
-            "02_dc_removal",
-            "03_notch_filter",
-            "04_bandpass_transient",
-            "05_calibration_windowing",
-            "06_features_prediction",
+            "01_raw_emg",
+            "02_filtered",
+            "03_amplitude_calibrated",
+            "04_windowed",
+            "05_features",
         )
         for name, figure in zip(names, figures):
             path = output_dir / "{}_{}.png".format(stem, name)

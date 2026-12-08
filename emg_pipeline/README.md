@@ -210,9 +210,9 @@ cũ không bị đổi (report vẫn có metric đánh giá, `production.status 
 
 ### 3.2 Trực quan hóa toàn bộ luồng (`plot_signals`)
 
-Plotter chỉ đọc **một trial từ `Mov1.mat`** và xuất đúng 6 PNG riêng biệt, mỗi PNG giải thích một pha của luồng
-raw sEMG → preprocessing → model prediction. Chương trình không đọc `Mov2..5`, không huấn luyện lại model và
-không ghi đè model/report.
+Plotter chỉ đọc **một trial từ `Mov1.mat`** và xuất 5 PNG: bốn ảnh cho các dạng tín hiệu (raw, filtered,
+calibrated, windowed) và một ảnh tóm tắt các đặc trưng đã trích xuất. Chương trình không đọc `Mov2..5`,
+không huấn luyện lại model và không ghi đè model/report.
 
 ```powershell
 python -m emg_pipeline.plot_signals --trial 97
@@ -229,12 +229,11 @@ Mặc định model bundle là `artifacts/emg_pipeline/gesture_model.joblib`; ca
 
 | Ảnh | Nội dung |
 |---|---|
-| `01_raw_input` | Ba kênh nguyên bản theo thời gian, sampling rate, số mẫu và thời lượng |
-| `02_dc_removal` | Trước/sau trừ DC; công thức và offset đo từ 300 mẫu đầu |
-| `03_notch_filter` | Dạng sóng và PSD trước/sau notch 50 Hz, Q=30; đánh dấu thành phần 50 Hz |
-| `04_bandpass_transient` | Bandpass Butterworth bậc 4, 20–450 Hz; vùng 300 mẫu đầu bị loại và output được giữ |
-| `05_calibration_windowing` | Scale từng kênh, tín hiệu trước/sau calibration và vị trí các cửa sổ 200 ms/50 ms |
-| `06_features_prediction` | Heatmap 33 đặc trưng, xác suất 5 lớp theo cửa sổ, ngưỡng 0,6, voting và nhãn cuối |
+| `01_raw_emg` | Ba kênh EMG nguyên bản theo thời gian |
+| `02_filtered` | Tín hiệu sau chuỗi lọc DC, notch 50 Hz và band-pass 20–450 Hz; vùng transient đầu bị loại |
+| `03_amplitude_calibrated` | Tín hiệu lọc trước/sau hiệu chuẩn, cùng scale từng kênh |
+| `04_windowed` | Tín hiệu hiệu chuẩn, năm cửa sổ đầu được đánh dấu và timeline của mọi cửa sổ 200 ms/50 ms |
+| `05_features` | Heatmap 33 đặc trưng theo từng cửa sổ, chia nhóm theo kênh |
 
 ```text
 python -m emg_pipeline.plot_signals --trial N [--model FILE] [--global-calibration]
@@ -242,9 +241,9 @@ python -m emg_pipeline.plot_signals --trial N [--model FILE] [--global-calibrati
 ```
 
 Màu tín hiệu có ý nghĩa cố định: **xanh dương = kênh 1**, **cam = kênh 2**, **xanh lá = kênh 3**.
-Ảnh cuối chuẩn hóa feature theo từng cột chỉ để làm heatmap dễ đọc; classifier vẫn nhận feature chưa chuẩn hóa
-đúng như inference hiện có. Dự đoán trên trial thuộc dataset minh họa luồng xử lý; model production đã fit trên
-toàn bộ trial hợp lệ nên đây không phải đánh giá độc lập.
+Heatmap chuẩn hóa từng đặc trưng trong phạm vi trial (z-score) chỉ để hiển thị chung các đặc trưng có đơn vị
+và độ lớn khác nhau; classifier vẫn nhận giá trị feature gốc, không chuẩn hóa theo cách này. Ảnh feature giúp
+quan sát xu hướng thay đổi theo thời gian, không thay thế đánh giá hiệu năng model.
 
 ---
 
@@ -375,9 +374,9 @@ emg_pipeline/
   train.py         bước 6: đánh giá, chọn mô hình, fit model production, lưu model
   recognizer.py    bước 7: bỏ phiếu và nhận dạng
   predict.py       CLI nhận dạng một bản ghi
-  plot_signals.py  xuất 6 ảnh giải thích luồng của một trial Mov1 (mục 3.2)
+  plot_signals.py  xuất 5 ảnh các giai đoạn xử lý của một trial Mov1 (mục 3.2)
 tests/test_emg_production.py   kiểm thử đánh giá / production / predict
-tests/test_plot_signals.py     kiểm thử sáu ảnh plotter và tương đương bộ lọc
+tests/test_plot_signals.py     kiểm thử ảnh plotter và tương đương bộ lọc
 csv_data/tdms/     trial_index.csv, P{k}.csv
 artifacts/emg_pipeline/
   dataset_raw.npz, gesture_model.joblib, train_report.json,
