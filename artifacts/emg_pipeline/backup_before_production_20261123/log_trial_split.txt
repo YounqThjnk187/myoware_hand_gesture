@@ -1,0 +1,24 @@
+﻿Dropped 6 trials that duplicate another trial with a different label
+Dataset: 1994 trials x 3 channels x 4500 samples at 1000 Hz, 20 subjects
+Filtering (notch 50 Hz + bandpass 20.0-450.0 Hz)...
+Extracting features...
+Split by trial: train 1595 trials / 129195 windows, test 399 trials / 32319 windows, 33 features
+
+model         CV F1  test acc   test F1   voted acc   ms/window
+lda     0.735±0.019     0.742     0.743       0.745       0.248
+knn     0.853±0.017     0.864     0.865       0.887       1.256
+rf      0.875±0.018     0.918     0.918       0.914       6.071
+mlp     0.868±0.015     0.896     0.896       0.903       0.138
+
+Deployed model: RF (highest CV F1 unless --deploy is given)
+
+Confusion matrix (RF, rows = true, cols = predicted):
+  Fist                   5655    195     14     66    550
+  Thumb flexion           141   5993    128     86    132
+  Rest                      0    103   6279     17      0
+  Finger extension        149    303     15   6000     13
+  Middle+ring flexion     621     29      0     95   5735
+
+Saved model -> D:\pro5\UIT\mon_hoc\HK7\CE206_DoAn2\myoware_hand_gesture\artifacts\emg_pipeline\gesture_model.joblib
+Saved report -> D:\pro5\UIT\mon_hoc\HK7\CE206_DoAn2\myoware_hand_gesture\artifacts\emg_pipeline\train_report.json
+Saved figure -> D:\pro5\UIT\mon_hoc\HK7\CE206_DoAn2\myoware_hand_gesture\artifacts\emg_pipeline\confusion_matrix.png
