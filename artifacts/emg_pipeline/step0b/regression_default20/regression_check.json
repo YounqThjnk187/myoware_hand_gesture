@@ -1,0 +1,100 @@
+{
+  "old_dir": "D:\\pro5\\UIT\\mon_hoc\\HK7\\CE206_DoAn2\\myoware_hand_gesture\\artifacts\\emg_pipeline\\loso",
+  "new_dir": "artifacts\\emg_pipeline\\step0b\\regression_default20",
+  "files": [
+    {
+      "file": "loso_per_subject.csv",
+      "same_shape": true,
+      "same_columns": true,
+      "columns_compared": 17,
+      "rows": 100,
+      "n_cells_different": 0,
+      "columns_with_differences": []
+    },
+    {
+      "file": "loso_summary.csv",
+      "same_shape": true,
+      "same_columns": true,
+      "columns_compared": 17,
+      "rows": 5,
+      "n_cells_different": 0,
+      "columns_with_differences": []
+    },
+    {
+      "file": "loso_paired_tests.csv",
+      "same_shape": true,
+      "same_columns": true,
+      "columns_compared": 11,
+      "rows": 20,
+      "n_cells_different": 0,
+      "columns_with_differences": []
+    },
+    {
+      "file": "loso_confusion_knn.csv",
+      "same_shape": true,
+      "same_columns": true,
+      "columns_compared": 6,
+      "rows": 5,
+      "n_cells_different": 0,
+      "columns_with_differences": []
+    },
+    {
+      "file": "loso_confusion_lda.csv",
+      "same_shape": true,
+      "same_columns": true,
+      "columns_compared": 6,
+      "rows": 5,
+      "n_cells_different": 0,
+      "columns_with_differences": []
+    },
+    {
+      "file": "loso_confusion_mlp.csv",
+      "same_shape": true,
+      "same_columns": true,
+      "columns_compared": 6,
+      "rows": 5,
+      "n_cells_different": 0,
+      "columns_with_differences": []
+    },
+    {
+      "file": "loso_confusion_rf.csv",
+      "same_shape": true,
+      "same_columns": true,
+      "columns_compared": 6,
+      "rows": 5,
+      "n_cells_different": 0,
+      "columns_with_differences": []
+    },
+    {
+      "file": "loso_confusion_svm.csv",
+      "same_shape": true,
+      "same_columns": true,
+      "columns_compared": 6,
+      "rows": 5,
+      "n_cells_different": 0,
+      "columns_with_differences": []
+    }
+  ],
+  "report_fields_identical": {
+    "global_calibration_per_fold": true,
+    "own_calibration_per_subject": true,
+    "trial_index_sha256": true,
+    "dataset": true,
+    "seed": true,
+    "sampling": true,
+    "n_fit_windows": true,
+    "versions": true,
+    "preprocessing": true
+  },
+  "new_report_fields": [
+    "calibration",
+    "excluded_subjects",
+    "save_proba",
+    "test_calibration_per_fold"
+  ],
+  "identical": true,
+  "excluded_columns": [
+    "fit_seconds",
+    "predict_seconds"
+  ]
+}

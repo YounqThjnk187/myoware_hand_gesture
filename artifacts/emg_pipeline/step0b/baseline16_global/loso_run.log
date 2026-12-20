@@ -1,0 +1,101 @@
+LOSO evaluation  2026-12-20 18:03:57
+args: {'models': "['lda', 'knn', 'rf', 'mlp', 'svm']", 'n_jobs': '10', 'seed': '42', 'n_fit_windows': '15000', 'sampling': 'stratified', 'diag_predict_agreement': 'False', 'smoke': 'False', 'out_dir': 'artifacts\\emg_pipeline\\step0b\\baseline16_global', 'rebuild': 'False', 'calibration': 'global', 'save_proba': 'True', 'exclude_subjects': '[8, 16, 17, 19]'}
+Dropped 6 trials that duplicate another trial with a different label
+Excluded subjects [8, 16, 17, 19]: 400 trials removed
+Dataset: 1594 trials, 16 subjects; folds: [1, 2, 3, 4, 5, 6, 7, 9, 10, 11, 12, 13, 14, 15, 18, 20]; models: ['lda', 'knn', 'rf', 'mlp', 'svm']
+Cached own-calibration features: 129114 windows x 33 features (2.4 s)
+[  1/80] lda  S4  acc 0.855 F1 0.846 voted 0.850 cov 0.968  fit 1.3s
+[  2/80] lda  S1  acc 0.636 F1 0.636 voted 0.646 cov 0.975  fit 1.4s
+[  3/80] lda  S3  acc 0.713 F1 0.688 voted 0.708 cov 0.979  fit 1.4s
+[  4/80] lda  S11 acc 0.599 F1 0.482 voted 0.588 cov 0.986  fit 1.6s
+[  5/80] lda  S6  acc 0.645 F1 0.608 voted 0.643 cov 0.979  fit 1.7s
+[  6/80] lda  S9  acc 0.577 F1 0.503 voted 0.571 cov 0.983  fit 1.7s
+[  7/80] lda  S5  acc 0.883 F1 0.884 voted 0.913 cov 0.980  fit 1.8s
+[  8/80] lda  S10 acc 0.759 F1 0.741 voted 0.752 cov 0.979  fit 1.7s
+[  9/80] lda  S2  acc 0.820 F1 0.792 voted 0.815 cov 0.981  fit 1.8s
+[ 10/80] lda  S7  acc 0.718 F1 0.694 voted 0.724 cov 0.969  fit 1.7s
+[ 11/80] lda  S13 acc 0.733 F1 0.675 voted 0.715 cov 0.981  fit 0.8s
+[ 12/80] lda  S14 acc 0.570 F1 0.537 voted 0.579 cov 0.977  fit 1.1s
+[ 13/80] lda  S15 acc 0.587 F1 0.545 voted 0.602 cov 0.978  fit 1.1s
+[ 14/80] lda  S12 acc 0.567 F1 0.567 voted 0.574 cov 0.965  fit 1.1s
+[ 15/80] lda  S20 acc 0.448 F1 0.417 voted 0.458 cov 0.971  fit 1.1s
+[ 16/80] lda  S18 acc 0.391 F1 0.319 voted 0.380 cov 0.984  fit 1.2s
+[ 17/80] knn  S2  acc 0.770 F1 0.758 voted 0.767 cov 0.973  fit 0.0s
+[ 18/80] knn  S3  acc 0.694 F1 0.688 voted 0.714 cov 0.971  fit 0.0s
+[ 19/80] knn  S1  acc 0.616 F1 0.626 voted 0.643 cov 0.966  fit 0.0s
+[ 20/80] knn  S4  acc 0.790 F1 0.773 voted 0.795 cov 0.969  fit 0.0s
+[ 21/80] knn  S5  acc 0.788 F1 0.767 voted 0.793 cov 0.984  fit 0.0s
+[ 22/80] knn  S6  acc 0.536 F1 0.550 voted 0.556 cov 0.932  fit 0.0s
+[ 23/80] knn  S10 acc 0.617 F1 0.553 voted 0.626 cov 0.975  fit 0.0s
+[ 24/80] knn  S9  acc 0.563 F1 0.508 voted 0.545 cov 0.970  fit 0.0s
+[ 25/80] knn  S7  acc 0.729 F1 0.713 voted 0.723 cov 0.978  fit 0.0s
+[ 26/80] knn  S14 acc 0.621 F1 0.616 voted 0.632 cov 0.946  fit 0.0s
+[ 27/80] knn  S12 acc 0.560 F1 0.549 voted 0.571 cov 0.969  fit 0.0s
+[ 28/80] knn  S11 acc 0.466 F1 0.439 voted 0.447 cov 0.966  fit 0.0s
+[ 29/80] knn  S13 acc 0.721 F1 0.696 voted 0.710 cov 0.967  fit 0.0s
+[ 30/80] knn  S15 acc 0.607 F1 0.599 voted 0.629 cov 0.971  fit 0.0s
+[ 31/80] knn  S18 acc 0.469 F1 0.421 voted 0.457 cov 0.968  fit 0.0s
+[ 32/80] knn  S20 acc 0.428 F1 0.405 voted 0.432 cov 0.960  fit 0.0s
+[ 33/80] rf   S2  acc 0.737 F1 0.710 voted 0.728 cov 0.971  fit 189.5s
+[ 34/80] rf   S1  acc 0.655 F1 0.666 voted 0.657 cov 0.965  fit 189.4s
+[ 35/80] rf   S6  acc 0.670 F1 0.628 voted 0.685 cov 0.952  fit 190.7s
+[ 36/80] rf   S5  acc 0.752 F1 0.734 voted 0.738 cov 0.980  fit 191.1s
+[ 37/80] rf   S9  acc 0.589 F1 0.502 voted 0.580 cov 0.982  fit 191.4s
+[ 38/80] rf   S4  acc 0.784 F1 0.722 voted 0.777 cov 0.985  fit 191.8s
+[ 39/80] rf   S10 acc 0.669 F1 0.603 voted 0.649 cov 0.978  fit 190.8s
+[ 40/80] rf   S7  acc 0.623 F1 0.577 voted 0.625 cov 0.978  fit 192.1s
+[ 41/80] rf   S11 acc 0.613 F1 0.517 voted 0.592 cov 0.975  fit 190.5s
+[ 42/80] rf   S3  acc 0.774 F1 0.759 voted 0.782 cov 0.974  fit 192.9s
+[ 43/80] mlp  S3  acc 0.694 F1 0.678 voted 0.695 cov 0.983  fit 4.9s
+[ 44/80] mlp  S4  acc 0.777 F1 0.715 voted 0.771 cov 0.985  fit 4.7s
+[ 45/80] mlp  S2  acc 0.733 F1 0.704 voted 0.726 cov 0.985  fit 5.6s
+[ 46/80] mlp  S1  acc 0.595 F1 0.612 voted 0.594 cov 0.984  fit 10.0s
+[ 47/80] mlp  S6  acc 0.616 F1 0.612 voted 0.626 cov 0.981  fit 6.7s
+[ 48/80] mlp  S7  acc 0.650 F1 0.603 voted 0.651 cov 0.984  fit 8.2s
+[ 49/80] mlp  S9  acc 0.571 F1 0.489 voted 0.560 cov 0.985  fit 5.4s
+[ 50/80] mlp  S5  acc 0.763 F1 0.744 voted 0.753 cov 0.987  fit 10.1s
+[ 51/80] mlp  S11 acc 0.473 F1 0.422 voted 0.451 cov 0.985  fit 4.9s
+[ 52/80] mlp  S12 acc 0.597 F1 0.591 voted 0.597 cov 0.980  fit 4.3s
+[ 53/80] mlp  S10 acc 0.678 F1 0.623 voted 0.671 cov 0.985  fit 8.4s
+[ 54/80] mlp  S13 acc 0.731 F1 0.668 voted 0.729 cov 0.985  fit 5.0s
+[ 55/80] mlp  S20 acc 0.529 F1 0.503 voted 0.530 cov 0.983  fit 4.8s
+[ 56/80] mlp  S14 acc 0.504 F1 0.496 voted 0.489 cov 0.981  fit 7.0s
+[ 57/80] mlp  S15 acc 0.571 F1 0.521 voted 0.565 cov 0.985  fit 6.9s
+[ 58/80] mlp  S18 acc 0.347 F1 0.306 voted 0.340 cov 0.984  fit 8.3s
+[ 59/80] svm  S1  acc 0.619 F1 0.631 voted 0.638 cov 0.978  fit 21.3s
+[ 60/80] svm  S2  acc 0.722 F1 0.693 voted 0.711 cov 0.985  fit 21.7s
+[ 61/80] svm  S3  acc 0.760 F1 0.751 voted 0.766 cov 0.983  fit 22.5s
+[ 62/80] svm  S4  acc 0.782 F1 0.723 voted 0.780 cov 0.986  fit 23.3s
+[ 63/80] svm  S5  acc 0.777 F1 0.745 voted 0.774 cov 0.987  fit 22.6s
+[ 64/80] svm  S6  acc 0.548 F1 0.521 voted 0.556 cov 0.976  fit 22.5s
+[ 65/80] svm  S7  acc 0.667 F1 0.615 voted 0.665 cov 0.983  fit 23.1s
+[ 66/80] svm  S9  acc 0.597 F1 0.512 voted 0.589 cov 0.986  fit 22.2s
+[ 67/80] svm  S11 acc 0.469 F1 0.445 voted 0.482 cov 0.976  fit 21.9s
+[ 68/80] svm  S10 acc 0.678 F1 0.634 voted 0.678 cov 0.983  fit 22.6s
+[ 69/80] svm  S12 acc 0.582 F1 0.587 voted 0.584 cov 0.977  fit 20.6s
+[ 70/80] svm  S13 acc 0.714 F1 0.705 voted 0.724 cov 0.976  fit 23.0s
+[ 71/80] svm  S18 acc 0.419 F1 0.380 voted 0.419 cov 0.983  fit 21.6s
+[ 72/80] svm  S14 acc 0.584 F1 0.582 voted 0.587 cov 0.971  fit 22.2s
+[ 73/80] svm  S15 acc 0.582 F1 0.536 voted 0.584 cov 0.979  fit 22.9s
+[ 74/80] svm  S20 acc 0.510 F1 0.491 voted 0.509 cov 0.976  fit 21.8s
+[ 75/80] rf   S12 acc 0.612 F1 0.582 voted 0.616 cov 0.936  fit 195.4s
+[ 76/80] rf   S14 acc 0.686 F1 0.665 voted 0.651 cov 0.932  fit 195.6s
+[ 77/80] rf   S15 acc 0.480 F1 0.442 voted 0.457 cov 0.961  fit 196.7s
+[ 78/80] rf   S18 acc 0.232 F1 0.146 voted 0.231 cov 0.925  fit 196.7s
+[ 79/80] rf   S13 acc 0.764 F1 0.715 voted 0.742 cov 0.968  fit 199.1s
+[ 80/80] rf   S20 acc 0.569 F1 0.543 voted 0.514 cov 0.823  fit 199.2s
+
+Model | acc mean ± std | min | F1 mean ± std | voted strict | coverage
+LDA   | 0.656 ± 0.138 | 0.391 | 0.621 ± 0.155 | 0.658 | 0.977
+KNN   | 0.623 ± 0.117 | 0.428 | 0.604 ± 0.122 | 0.628 | 0.967
+RF    | 0.638 ± 0.137 | 0.232 | 0.594 ± 0.151 | 0.626 | 0.955
+MLP   | 0.614 ± 0.116 | 0.347 | 0.580 ± 0.118 | 0.609 | 0.984
+SVM   | 0.626 ± 0.109 | 0.419 | 0.597 ± 0.111 | 0.628 | 0.980
+
+Reference: old single subject split (held out S1, S2, S16, S18)
+  lda  old 0.668 | LOSO all 0.656 | LOSO on S1/2/16/18 (pooled) 0.615
+  knn  old 0.628 | LOSO all 0.623 | LOSO on S1/2/16/18 (pooled) 0.618
+  rf   old 0.641 | LOSO all 0.638 | LOSO on S1/2/16/18 (pooled) 0.541
+  mlp  old 0.649 | LOSO all 0.614 | LOSO on S1/2/16/18 (pooled) 0.558
+
+Outputs -> artifacts\emg_pipeline\step0b\baseline16_global  (total 416.3 s)

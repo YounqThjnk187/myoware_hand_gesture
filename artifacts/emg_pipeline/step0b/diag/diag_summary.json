@@ -1,0 +1,339 @@
+{
+  "diagnosed_subjects": [
+    11,
+    18,
+    20,
+    12
+  ],
+  "dropped_because_lockbox": [
+    19
+  ],
+  "dev_subjects": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15,
+    18,
+    20
+  ],
+  "own_over_global_scale_per_channel": {
+    "11": [
+      1.258,
+      1.489,
+      2.273
+    ],
+    "18": [
+      1.172,
+      1.236,
+      1.559
+    ],
+    "20": [
+      1.874,
+      1.048,
+      1.8
+    ],
+    "12": [
+      0.64,
+      0.738,
+      0.633
+    ]
+  },
+  "mapping": [
+    {
+      "subject": 11,
+      "n_trials": 101,
+      "trials_per_class": {
+        "fist": 20,
+        "thumb": 20,
+        "rest": 21,
+        "finger": 20,
+        "middle_ring": 20
+      },
+      "n_trials_signal_mismatch_tdms": 0,
+      "max_abs_diff_vs_tdms": 1.8026912584900856e-07,
+      "n_groups_reused": 0
+    },
+    {
+      "subject": 12,
+      "n_trials": 100,
+      "trials_per_class": {
+        "fist": 20,
+        "thumb": 20,
+        "rest": 20,
+        "finger": 20,
+        "middle_ring": 20
+      },
+      "n_trials_signal_mismatch_tdms": 0,
+      "max_abs_diff_vs_tdms": 9.054201655089855e-08,
+      "n_groups_reused": 0
+    },
+    {
+      "subject": 18,
+      "n_trials": 100,
+      "trials_per_class": {
+        "fist": 20,
+        "thumb": 20,
+        "rest": 20,
+        "finger": 20,
+        "middle_ring": 20
+      },
+      "n_trials_signal_mismatch_tdms": 0,
+      "max_abs_diff_vs_tdms": 1.1891825124621391e-07,
+      "n_groups_reused": 0
+    },
+    {
+      "subject": 20,
+      "n_trials": 98,
+      "trials_per_class": {
+        "fist": 20,
+        "thumb": 20,
+        "rest": 19,
+        "finger": 19,
+        "middle_ring": 20
+      },
+      "n_trials_signal_mismatch_tdms": 0,
+      "max_abs_diff_vs_tdms": 1.337612047791481e-07,
+      "n_groups_reused": 0
+    }
+  ],
+  "block_order_all_dev": [
+    {
+      "subject": 1,
+      "n_labelled_groups": 99,
+      "n_runs": 5,
+      "runs_per_mov": {
+        "1": 1,
+        "2": 1,
+        "3": 1,
+        "4": 1,
+        "5": 1
+      },
+      "sequence": "1x20 2x20 3x20 4x20 5x19"
+    },
+    {
+      "subject": 2,
+      "n_labelled_groups": 100,
+      "n_runs": 5,
+      "runs_per_mov": {
+        "1": 1,
+        "2": 1,
+        "3": 1,
+        "4": 1,
+        "5": 1
+      },
+      "sequence": "1x20 2x20 3x20 4x20 5x20"
+    },
+    {
+      "subject": 3,
+      "n_labelled_groups": 96,
+      "n_runs": 5,
+      "runs_per_mov": {
+        "1": 1,
+        "2": 1,
+        "3": 1,
+        "4": 1,
+        "5": 1
+      },
+      "sequence": "1x19 2x19 3x18 4x20 5x20"
+    },
+    {
+      "subject": 4,
+      "n_labelled_groups": 100,
+      "n_runs": 5,
+      "runs_per_mov": {
+        "1": 1,
+        "2": 1,
+        "3": 1,
+        "4": 1,
+        "5": 1
+      },
+      "sequence": "1x20 2x20 3x20 4x20 5x20"
+    },
+    {
+      "subject": 5,
+      "n_labelled_groups": 100,
+      "n_runs": 5,
+      "runs_per_mov": {
+        "1": 1,
+        "2": 1,
+        "3": 1,
+        "4": 1,
+        "5": 1
+      },
+      "sequence": "1x20 2x20 3x20 4x20 5x20"
+    },
+    {
+      "subject": 6,
+      "n_labelled_groups": 100,
+      "n_runs": 5,
+      "runs_per_mov": {
+        "1": 1,
+        "2": 1,
+        "3": 1,
+        "4": 1,
+        "5": 1
+      },
+      "sequence": "1x20 2x20 3x20 4x20 5x20"
+    },
+    {
+      "subject": 7,
+      "n_labelled_groups": 101,
+      "n_runs": 5,
+      "runs_per_mov": {
+        "1": 1,
+        "2": 1,
+        "3": 1,
+        "4": 1,
+        "5": 1
+      },
+      "sequence": "1x20 2x20 3x20 4x20 5x21"
+    },
+    {
+      "subject": 9,
+      "n_labelled_groups": 100,
+      "n_runs": 5,
+      "runs_per_mov": {
+        "1": 1,
+        "2": 1,
+        "3": 1,
+        "4": 1,
+        "5": 1
+      },
+      "sequence": "1x20 2x20 3x20 4x20 5x20"
+    },
+    {
+      "subject": 10,
+      "n_labelled_groups": 98,
+      "n_runs": 5,
+      "runs_per_mov": {
+        "1": 1,
+        "2": 1,
+        "3": 1,
+        "4": 1,
+        "5": 1
+      },
+      "sequence": "1x19 2x19 3x20 4x20 5x20"
+    },
+    {
+      "subject": 11,
+      "n_labelled_groups": 101,
+      "n_runs": 5,
+      "runs_per_mov": {
+        "1": 1,
+        "2": 1,
+        "3": 1,
+        "4": 1,
+        "5": 1
+      },
+      "sequence": "1x20 2x20 3x21 4x20 5x20"
+    },
+    {
+      "subject": 12,
+      "n_labelled_groups": 100,
+      "n_runs": 5,
+      "runs_per_mov": {
+        "1": 1,
+        "2": 1,
+        "3": 1,
+        "4": 1,
+        "5": 1
+      },
+      "sequence": "1x20 2x20 3x20 4x20 5x20"
+    },
+    {
+      "subject": 13,
+      "n_labelled_groups": 101,
+      "n_runs": 5,
+      "runs_per_mov": {
+        "1": 1,
+        "2": 1,
+        "3": 1,
+        "4": 1,
+        "5": 1
+      },
+      "sequence": "1x21 2x20 3x20 4x20 5x20"
+    },
+    {
+      "subject": 14,
+      "n_labelled_groups": 100,
+      "n_runs": 5,
+      "runs_per_mov": {
+        "1": 1,
+        "2": 1,
+        "3": 1,
+        "4": 1,
+        "5": 1
+      },
+      "sequence": "1x20 2x20 3x20 4x20 5x20"
+    },
+    {
+      "subject": 15,
+      "n_labelled_groups": 100,
+      "n_runs": 5,
+      "runs_per_mov": {
+        "1": 1,
+        "2": 1,
+        "3": 1,
+        "4": 1,
+        "5": 1
+      },
+      "sequence": "1x20 2x20 3x20 4x20 5x20"
+    },
+    {
+      "subject": 18,
+      "n_labelled_groups": 100,
+      "n_runs": 5,
+      "runs_per_mov": {
+        "1": 1,
+        "2": 1,
+        "3": 1,
+        "4": 1,
+        "5": 1
+      },
+      "sequence": "1x20 2x20 3x20 4x20 5x20"
+    },
+    {
+      "subject": 20,
+      "n_labelled_groups": 98,
+      "n_runs": 5,
+      "runs_per_mov": {
+        "1": 1,
+        "2": 1,
+        "3": 1,
+        "4": 1,
+        "5": 1
+      },
+      "sequence": "1x20 2x20 3x19 4x19 5x20"
+    }
+  ],
+  "mutual_swaps_gt_0.5": [],
+  "channel_pattern_reference_max_abs_z_median_over_dev": 1.8918999034160802,
+  "rest_lowest_rms_all_channels": {
+    "1": false,
+    "2": true,
+    "3": true,
+    "4": true,
+    "5": true,
+    "6": false,
+    "7": true,
+    "9": true,
+    "10": true,
+    "11": true,
+    "12": false,
+    "13": true,
+    "14": true,
+    "15": false,
+    "18": true,
+    "20": true
+  }
+}

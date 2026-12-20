@@ -15,7 +15,14 @@ computed once and reused by every fold; this is re-checked in each fold. Only th
 re-featurised per fold.
 
 Outputs (in --out-dir): loso_per_subject.csv, loso_summary.csv, loso_confusion_<model>.csv,
-loso_paired_tests.csv, loso_report.json, loso_per_subject.png, loso_run.log.
+loso_paired_tests.csv, loso_report.json, loso_per_subject.png, loso_run.log
+(+ proba_<model>.npz with --save-proba).
+
+Diagnostic options (defaults reproduce the behaviour above exactly):
+  --calibration oracle   the held-out subject uses its own P95-RMS scale from all of its own trials
+                         (upper bound of amplitude-scale calibration); train subjects are unchanged.
+  --save-proba           store the test-window probabilities of every model with trial id and subject.
+  --exclude-subjects     drop these subjects from training, calibration and testing (e.g. a lockbox).
 
 Run from the repo root:  python -m emg_pipeline.evaluate_loso --n-jobs 10
 """
@@ -44,7 +51,7 @@ from sklearn.metrics import accuracy_score, balanced_accuracy_score, confusion_m
 
 from emg_pipeline import config, train  # noqa: E402
 from emg_pipeline.dataset import load_dataset  # noqa: E402
-from emg_pipeline.processing import filter_emg, preprocessing_params  # noqa: E402
+from emg_pipeline.processing import Calibration, filter_emg, preprocessing_params  # noqa: E402
 from emg_pipeline.recognizer import vote  # noqa: E402
 
 ALL_MODELS = ("lda", "knn", "rf", "mlp", "svm")
@@ -53,6 +60,7 @@ DEFAULT_OUT = config.OUT_DIR / "loso"
 TIME_COLUMNS = ("fit_seconds", "predict_seconds")
 SHORT = [g.split()[0].lower().replace("+", "_") for g in config.GESTURES]
 RECALL_COLUMNS = ["recall_" + s for s in SHORT]
+CALIBRATIONS = ("global", "oracle")
 
 
 # ----------------------------------------------------------------------------- data and cache
@@ -105,8 +113,17 @@ def fit_subsample(subject_w: np.ndarray, y_w: np.ndarray, n_max: int, mode: str,
 
 # ----------------------------------------------------------------------------- one fold, one model
 
-def fold_inputs(test_subject: int, data: Dict[str, np.ndarray], filtered: np.ndarray, cache: Dict[str, object]):
-    """Calibrations, cached train features and freshly computed test features for one fold, with checks."""
+def fold_inputs(test_subject: int, data: Dict[str, np.ndarray], filtered: np.ndarray, cache: Dict[str, object],
+                calibration: str = "global"):
+    """Calibrations, cached train features and freshly computed test features for one fold, with checks.
+
+    calibration="global": the held-out subject uses the fold's global calibration (new-user scenario).
+    calibration="oracle": the held-out subject uses its own P95-RMS scale computed from all of its own trials
+    (upper bound of any amplitude-scale calibration). Train subjects, the global calibration and every
+    leakage check on them are identical in both modes; only the test subject's scale changes.
+    """
+    if calibration not in CALIBRATIONS:
+        raise ValueError("calibration must be one of {}".format(CALIBRATIONS))
     subject = data["subject"]
     train_idx = np.flatnonzero(subject != test_subject)
     test_idx = np.flatnonzero(subject == test_subject)
@@ -122,19 +139,27 @@ def fold_inputs(test_subject: int, data: Dict[str, np.ndarray], filtered: np.nda
 
     F, g = cache["F"], cache["g"]
     tr = subject[g] != test_subject
-    F_te, g_te = train.features_for(test_idx, filtered, subject, calibs, global_calib)
+    if calibration == "oracle":
+        # The only relaxation: the test subject's scale comes from its own trials (all of them, by design).
+        test_calib = Calibration.fit(filtered[test_idx])
+        assert np.array_equal(test_calib.scale, own[test_subject]), "oracle scale differs from the cached own scale"
+        F_te, g_te = train.features_for(test_idx, filtered, subject, {int(test_subject): test_calib}, None)
+    else:
+        test_calib = global_calib
+        F_te, g_te = train.features_for(test_idx, filtered, subject, calibs, global_calib)
     return {
         "F_tr": F[tr], "g_tr": g[tr], "F_te": F_te, "g_te": g_te, "test_idx": test_idx,
-        "global_scale": global_calib.scale, "train_subjects": train_subjects,
+        "global_scale": global_calib.scale, "test_scale": test_calib.scale, "train_subjects": train_subjects,
     }
 
 
 def run_task(test_subject: int, name: str, data: Dict[str, np.ndarray], filtered: np.ndarray,
              cache: Dict[str, object], n_fit_windows: int, sampling: str, seed: int,
-             rf_single_thread: bool, diag_predict: bool) -> Dict[str, object]:
+             rf_single_thread: bool, diag_predict: bool, calibration: str = "global",
+             return_proba: bool = False) -> Dict[str, object]:
     """Fit model `name` on the train subjects of this fold and score it on the held-out subject."""
     y, subject = data["y"], data["subject"]
-    f = fold_inputs(test_subject, data, filtered, cache)
+    f = fold_inputs(test_subject, data, filtered, cache, calibration)
     F_tr, g_tr, F_te, g_te = f["F_tr"], f["g_tr"], f["F_te"], f["g_te"]
     y_tr, y_te = y[g_tr], y[g_te]
 
@@ -187,13 +212,56 @@ def run_task(test_subject: int, name: str, data: Dict[str, np.ndarray], filtered
         "predict_seconds": predict_s,
     }
     row.update(dict(zip(RECALL_COLUMNS, recall.tolist())))
-    return {
+    out = {
         "row": row,
         "confusion": cm,
         "global_scale": f["global_scale"].tolist(),
+        "test_scale": f["test_scale"].tolist(),
         "train_subjects": f["train_subjects"],
         "fit_subjects": sorted(int(s) for s in np.unique(subject[g_tr[sel]])),
     }
+    if return_proba:
+        assert np.array_equal(classes, labels), "classes_ must be 0..n_classes-1 to store probabilities"
+        out["proba"] = proba
+        out["g_te"] = g_te
+    return out
+
+
+def proba_arrays(results: Sequence[Dict[str, object]], data: Dict[str, np.ndarray], model: str,
+                 calibration: str) -> Dict[str, np.ndarray]:
+    """Test-window probabilities of one model over every fold, with the trial id and subject of each window.
+
+    A trial is identified by (mov, trial) as in the .mat files; `window` is the window position in its trial.
+    """
+    rs = sorted((r for r in results if r["row"]["model"] == model), key=lambda r: r["row"]["subject"])
+    g = np.concatenate([r["g_te"] for r in rs])
+    window = np.concatenate([np.concatenate([np.arange(c) for c in np.unique(r["g_te"], return_counts=True)[1]])
+                             for r in rs])
+    test_subject = np.concatenate([np.full(len(r["g_te"]), r["row"]["subject"]) for r in rs])
+    assert np.array_equal(data["subject"][g], test_subject), "window/subject mapping broken"
+    return {
+        "proba": np.concatenate([r["proba"] for r in rs]),
+        "classes": np.arange(len(config.GESTURES)),
+        "gestures": np.array(config.GESTURES),
+        "y_true": data["y"][g],
+        "subject": data["subject"][g],
+        "mov": data["mov"][g],
+        "trial": data["trial"][g],
+        "window": window,
+        "model": np.array(model),
+        "calibration": np.array(calibration),
+    }
+
+
+def exclude_subjects(data: Dict[str, np.ndarray], subjects: Sequence[int]) -> Dict[str, np.ndarray]:
+    """Drop every trial of `subjects`; they then take no part in training, calibration or testing."""
+    if not subjects:
+        return data
+    unknown = sorted(set(int(s) for s in subjects) - set(int(s) for s in np.unique(data["subject"])))
+    if unknown:
+        raise ValueError("unknown subjects in --exclude-subjects: {}".format(unknown))
+    keep = ~np.isin(data["subject"], list(subjects))
+    return {k: v[keep] for k, v in data.items()}
 
 
 # ----------------------------------------------------------------------------- aggregation
@@ -331,12 +399,20 @@ def parse_args(argv: Optional[Sequence[str]] = None) -> argparse.Namespace:
     p.add_argument("--smoke", action="store_true", help="2 folds, 1 model, 5 trials per (subject, gesture)")
     p.add_argument("--out-dir", help="default: {} (smoke: <default>/smoke)".format(DEFAULT_OUT))
     p.add_argument("--rebuild", action="store_true", help="reload the .mat files instead of the cache")
+    p.add_argument("--calibration", choices=CALIBRATIONS, default="global",
+                   help="scale of the held-out subject: fold global calibration (default) or its own scale from "
+                        "all of its own trials (oracle upper bound)")
+    p.add_argument("--save-proba", action="store_true",
+                   help="write proba_<model>.npz (test windows x classes, with mov/trial/subject/window)")
+    p.add_argument("--exclude-subjects", nargs="+", type=int, default=[],
+                   help="subjects removed from training and testing (e.g. the lockbox)")
     args = p.parse_args(argv)
     if args.n_fit_windows < 1:
         p.error("--n-fit-windows must be positive")
     if args.models is None:
         args.models = ["lda"] if args.smoke else list(ALL_MODELS)
     args.models = [m for m in ALL_MODELS if m in args.models]
+    args.exclude_subjects = sorted(set(args.exclude_subjects))
     args.out_dir = Path(args.out_dir) if args.out_dir else (DEFAULT_OUT / "smoke" if args.smoke else DEFAULT_OUT)
     return args
 
@@ -361,6 +437,10 @@ def _run(args: argparse.Namespace, out: Path) -> Dict[str, pd.DataFrame]:
     print("LOSO evaluation  {}".format(time.strftime("%Y-%m-%d %H:%M:%S")))
     print("args: {}".format({k: str(v) for k, v in vars(args).items()}))
     data = load_dataset(rebuild=args.rebuild)
+    if args.exclude_subjects:
+        n_before = len(data["y"])
+        data = exclude_subjects(data, args.exclude_subjects)
+        print("Excluded subjects {}: {} trials removed".format(args.exclude_subjects, n_before - len(data["y"])))
     if args.smoke:
         data = smoke_subset(data)
     subjects = sorted(int(s) for s in np.unique(data["subject"]))
@@ -376,7 +456,8 @@ def _run(args: argparse.Namespace, out: Path) -> Dict[str, pd.DataFrame]:
 
     tasks = [(s, m) for m in args.models for s in folds]
     kw = dict(data=data, filtered=filtered, cache=cache, n_fit_windows=args.n_fit_windows, sampling=args.sampling,
-              seed=args.seed, rf_single_thread=args.n_jobs != 1, diag_predict=args.diag_predict_agreement)
+              seed=args.seed, rf_single_thread=args.n_jobs != 1, diag_predict=args.diag_predict_agreement,
+              calibration=args.calibration, return_proba=args.save_proba)
     results = []
     gen = joblib.Parallel(n_jobs=args.n_jobs, return_as="generator_unordered")(
         joblib.delayed(run_task)(s, m, **kw) for s, m in tasks)
@@ -392,6 +473,11 @@ def _run(args: argparse.Namespace, out: Path) -> Dict[str, pd.DataFrame]:
     for r in results:
         s = r["row"]["subject"]
         assert s not in r["train_subjects"] and s not in r["fit_subjects"] and len(r["train_subjects"]) == len(subjects) - 1
+        assert not set(args.exclude_subjects) & set(r["train_subjects"] + r["fit_subjects"] + [s]), "excluded subject used"
+        if args.calibration == "global":
+            assert r["test_scale"] == r["global_scale"], "test subject did not use the global calibration"
+        else:
+            assert r["test_scale"] == cache["own_scales"][s].tolist(), "oracle test scale is not the subject's own"
 
     cols = (["model", "subject", "n_trials", "n_windows", "n_fit_windows", "acc", "macro_f1", "balanced_acc",
              "acc_voted_strict", "acc_voted_decided", "coverage"] + RECALL_COLUMNS
@@ -406,6 +492,9 @@ def _run(args: argparse.Namespace, out: Path) -> Dict[str, pd.DataFrame]:
             out / "loso_confusion_{}.csv".format(m))
     paired_tests(per_subject, args.models).to_csv(out / "loso_paired_tests.csv", index=False, float_format="%.6g")
     plot_per_subject(per_subject, args.models, out / "loso_per_subject.png")
+    if args.save_proba:
+        for m in args.models:
+            np.savez(out / "proba_{}.npz".format(m), **proba_arrays(results, data, m, args.calibration))
 
     global_scales = {}
     for r in results:
@@ -422,7 +511,8 @@ def _run(args: argparse.Namespace, out: Path) -> Dict[str, pd.DataFrame]:
             "fit_inside_fold": ["per-subject calibration of train subjects", "global calibration = median of the "
                                 "train-subject scales", "StandardScaler (inside the model pipeline)",
                                 "n_fit_windows subsample (knn/mlp/svm)"],
-            "test_subject_calibration": "fold global calibration (new-user scenario)",
+            "test_subject_calibration": ("fold global calibration (new-user scenario)" if args.calibration == "global"
+                                         else "ORACLE: own P95-RMS scale from all of the test subject's own trials"),
             "train_subject_calibration": "own scale from all of that subject's trials (fold-independent, cached)",
             "label_rule": "classes_[argmax(predict_proba)] for every model",
             "inner_cv": "none (no model or hyperparameter selection inside folds)",
@@ -433,6 +523,9 @@ def _run(args: argparse.Namespace, out: Path) -> Dict[str, pd.DataFrame]:
             "summary_std": "sample std (ddof=1) across subjects",
         },
         "seed": args.seed,
+        "calibration": args.calibration,
+        "excluded_subjects": args.exclude_subjects,
+        "save_proba": args.save_proba,
         "model_random_state": config.RANDOM_STATE,
         "sampling": args.sampling,
         "n_fit_windows": args.n_fit_windows,
@@ -444,6 +537,7 @@ def _run(args: argparse.Namespace, out: Path) -> Dict[str, pd.DataFrame]:
         "models": {m: {"repr": repr(models[m]), "params": jsonable_params(models[m])} for m in args.models},
         "preprocessing": preprocessing_params(),
         "global_calibration_per_fold": global_scales,
+        "test_calibration_per_fold": {str(r["row"]["subject"]): r["test_scale"] for r in results},
         "own_calibration_per_subject": {str(s): v.tolist() for s, v in cache["own_scales"].items()},
         "trial_index_sha256": sha256(config.TRIAL_INDEX),
         "dataset": {"n_trials": int(len(data["y"])), "n_windows": int(len(cache["F"])),

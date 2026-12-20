@@ -1,0 +1,21 @@
+model_a,model_b,metric,n_subjects,mean_diff_a_minus_b,median_diff_a_minus_b,n_a_better,n_b_better,wilcoxon_statistic,p_value,note
+lda,knn,acc,20,0.0242983,0.0103023,12,8,76,0.294252,descriptive; two-sided; no multiple-comparison correction
+lda,knn,macro_f1,20,0.00371975,-0.00487573,10,10,100,0.869488,descriptive; two-sided; no multiple-comparison correction
+lda,rf,acc,20,-0.0120957,-0.0109259,8,12,90,0.595819,descriptive; two-sided; no multiple-comparison correction
+lda,rf,macro_f1,20,-0.0158404,-0.0216267,9,11,88,0.545876,descriptive; two-sided; no multiple-comparison correction
+lda,mlp,acc,20,0.00371736,0.0103832,11,9,101,0.898317,descriptive; two-sided; no multiple-comparison correction
+lda,mlp,macro_f1,20,-0.00568464,0.00566714,10,10,97,0.784126,descriptive; two-sided; no multiple-comparison correction
+lda,svm,acc,20,0.0153012,0.0176543,12,8,82,0.409098,descriptive; two-sided; no multiple-comparison correction
+lda,svm,macro_f1,20,0.00309336,0.0222767,11,9,104,0.985435,descriptive; two-sided; no multiple-comparison correction
+knn,rf,acc,20,-0.0363941,-0.0473548,7,13,57,0.0758514,descriptive; two-sided; no multiple-comparison correction
+knn,rf,macro_f1,20,-0.0195601,-0.0455583,7,13,82,0.409098,descriptive; two-sided; no multiple-comparison correction
+knn,mlp,acc,20,-0.020581,-0.0112346,10,10,74.5,0.254809,descriptive; two-sided; no multiple-comparison correction
+knn,mlp,macro_f1,20,-0.00940438,0.00335202,10,10,97,0.784126,descriptive; two-sided; no multiple-comparison correction
+knn,svm,acc,20,-0.00899716,-0.0203594,7,13,82,0.409098,descriptive; two-sided; no multiple-comparison correction
+knn,svm,macro_f1,20,-0.000626387,-0.0107269,9,11,100,0.869488,descriptive; two-sided; no multiple-comparison correction
+rf,mlp,acc,20,0.0158131,0.0181598,11,9,84.5,0.444041,descriptive; two-sided; no multiple-comparison correction
+rf,mlp,macro_f1,20,0.0101557,0.0190225,11,9,87,0.521673,descriptive; two-sided; no multiple-comparison correction
+rf,svm,acc,20,0.0273969,0.0275876,12,8,63,0.123093,descriptive; two-sided; no multiple-comparison correction
+rf,svm,macro_f1,20,0.0189337,0.0149877,12,8,74,0.261099,descriptive; two-sided; no multiple-comparison correction
+mlp,svm,acc,20,0.0115838,0.0100703,12,8,75,0.277355,descriptive; two-sided; no multiple-comparison correction
+mlp,svm,macro_f1,20,0.008778,-0.00256753,9,11,91,0.621513,descriptive; two-sided; no multiple-comparison correction

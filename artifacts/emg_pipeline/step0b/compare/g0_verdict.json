@@ -1,0 +1,26 @@
+{
+  "endpoint": "mean3 = per-subject acc averaged over lda,mlp,svm",
+  "g0_threshold": 0.03,
+  "improvement_gate_X_n16": 0.035,
+  "delta_mean_mean3": 0.03048924999999995,
+  "G0": "borderline (0.03 <= delta < 0.035): decision left to the user",
+  "improvement_gate_n16_reference_only": {
+    "i_delta_mean_ge_0.035": false,
+    "ii_wilcoxon_p_lt_0.05": false,
+    "iii_n_improved_ge_11_of_16": false,
+    "iv_no_subject_drop_gt_0.06": false,
+    "iv_min_acc_drop_le_0.03": true,
+    "v_delta_macro_f1_ge_0": true
+  },
+  "recall_delta_mean3_mean_over_subjects": {
+    "recall_fist": 0.0627,
+    "recall_thumb": -0.0695,
+    "recall_rest": -0.0147,
+    "recall_finger": 0.1082,
+    "recall_middle_ring": 0.0655
+  },
+  "sources": {
+    "baseline": "artifacts\\emg_pipeline\\step0b\\baseline16_global",
+    "oracle": "artifacts\\emg_pipeline\\step0b\\oracle16"
+  }
+}

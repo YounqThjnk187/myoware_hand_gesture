@@ -1,0 +1,72 @@
+{
+  "lockbox_subjects": [
+    8,
+    16,
+    17,
+    19
+  ],
+  "picks_by_quartile": {
+    "Q1": 19,
+    "Q2": 17,
+    "Q3": 8,
+    "Q4": 16
+  },
+  "quartiles": {
+    "Q1": [
+      11,
+      12,
+      18,
+      19,
+      20
+    ],
+    "Q2": [
+      1,
+      6,
+      9,
+      15,
+      17
+    ],
+    "Q3": [
+      3,
+      7,
+      8,
+      10,
+      14
+    ],
+    "Q4": [
+      2,
+      4,
+      5,
+      13,
+      16
+    ]
+  },
+  "difficulty_mean_acc_5_models": {
+    "19": 0.460988,
+    "11": 0.504755,
+    "18": 0.505037,
+    "20": 0.521593,
+    "12": 0.54237,
+    "15": 0.553531,
+    "17": 0.553654,
+    "9": 0.612346,
+    "1": 0.630802,
+    "6": 0.638173,
+    "14": 0.662642,
+    "8": 0.670198,
+    "3": 0.693879,
+    "10": 0.733737,
+    "7": 0.737832,
+    "2": 0.745852,
+    "16": 0.74763,
+    "4": 0.795926,
+    "5": 0.801975,
+    "13": 0.805916
+  },
+  "rule": "difficulty = mean LOSO acc over ['knn', 'lda', 'mlp', 'rf', 'svm'] in the Step 0 run; sort by (difficulty, subject) ascending; 4 quartiles of 5 (Q1 hardest); rng = numpy.random.RandomState(42); for Q1..Q4 in order, pick rng.choice(sorted subject ids of the quartile)",
+  "seed": 42,
+  "source": "artifacts/emg_pipeline/loso/loso_per_subject.csv",
+  "source_sha256": "3b739c750b3785d940ae0083f4bd138b55477542de4dee1ee9f65276527cf204",
+  "policy": "Frozen at the start of Step 0b, before any Step 0b experiment. These subjects are excluded (--exclude-subjects) from every training, test and subject-level analysis until the single final lockbox evaluation (Step F).",
+  "frozen_by": "emg_pipeline/reports/analysis/b00_lockbox.py"
+}

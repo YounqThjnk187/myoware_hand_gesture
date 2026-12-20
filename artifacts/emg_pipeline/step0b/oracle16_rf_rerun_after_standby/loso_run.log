@@ -1,0 +1,30 @@
+LOSO evaluation  2026-12-20 19:57:05
+args: {'models': "['rf']", 'n_jobs': '10', 'seed': '42', 'n_fit_windows': '15000', 'sampling': 'stratified', 'diag_predict_agreement': 'False', 'smoke': 'False', 'out_dir': 'artifacts\\emg_pipeline\\step0b\\oracle16_rf_rerun_after_standby', 'rebuild': 'False', 'calibration': 'oracle', 'save_proba': 'False', 'exclude_subjects': '[8, 16, 17, 19]'}
+Dropped 6 trials that duplicate another trial with a different label
+Excluded subjects [8, 16, 17, 19]: 400 trials removed
+Dataset: 1594 trials, 16 subjects; folds: [1, 2, 3, 4, 5, 6, 7, 9, 10, 11, 12, 13, 14, 15, 18, 20]; models: ['rf']
+Cached own-calibration features: 129114 windows x 33 features (4.8 s)
+[  1/16] rf   S2  acc 0.711 F1 0.732 voted 0.702 cov 0.969  fit 156.0s
+[  2/16] rf   S1  acc 0.667 F1 0.658 voted 0.688 cov 0.942  fit 156.4s
+[  3/16] rf   S11 acc 0.700 F1 0.631 voted 0.699 cov 0.978  fit 156.8s
+[  4/16] rf   S10 acc 0.854 F1 0.849 voted 0.846 cov 0.954  fit 157.2s
+[  5/16] rf   S9  acc 0.661 F1 0.626 voted 0.662 cov 0.980  fit 157.4s
+[  6/16] rf   S6  acc 0.630 F1 0.611 voted 0.498 cov 0.779  fit 158.0s
+[  7/16] rf   S5  acc 0.748 F1 0.701 voted 0.746 cov 0.982  fit 158.1s
+[  8/16] rf   S4  acc 0.755 F1 0.712 voted 0.761 cov 0.980  fit 158.2s
+[  9/16] rf   S7  acc 0.869 F1 0.865 voted 0.835 cov 0.965  fit 158.6s
+[ 10/16] rf   S3  acc 0.813 F1 0.817 voted 0.800 cov 0.932  fit 160.0s
+[ 11/16] rf   S12 acc 0.493 F1 0.423 voted 0.487 cov 0.967  fit 106.2s
+[ 12/16] rf   S14 acc 0.705 F1 0.702 voted 0.678 cov 0.932  fit 105.7s
+[ 13/16] rf   S15 acc 0.737 F1 0.739 voted 0.743 cov 0.930  fit 106.8s
+[ 14/16] rf   S18 acc 0.650 F1 0.629 voted 0.621 cov 0.951  fit 107.0s
+[ 15/16] rf   S13 acc 0.649 F1 0.584 voted 0.591 cov 0.839  fit 108.3s
+[ 16/16] rf   S20 acc 0.446 F1 0.448 voted 0.432 cov 0.881  fit 107.7s
+
+Model | acc mean ± std | min | F1 mean ± std | voted strict | coverage
+RF    | 0.693 ± 0.113 | 0.446 | 0.670 ± 0.124 | 0.674 | 0.935
+
+Reference: old single subject split (held out S1, S2, S16, S18)
+  rf   old 0.641 | LOSO all 0.693 | LOSO on S1/2/16/18 (pooled) 0.676
+
+Outputs -> artifacts\emg_pipeline\step0b\oracle16_rf_rerun_after_standby  (total 281.4 s)

@@ -1,0 +1,21 @@
+model_a,model_b,metric,n_subjects,mean_diff_a_minus_b,median_diff_a_minus_b,n_a_better,n_b_better,wilcoxon_statistic,p_value,note
+lda,knn,acc,16,0.0329253,0.0192375,12,4,31,0.0576782,descriptive; two-sided; no multiple-comparison correction
+lda,knn,macro_f1,16,0.0171202,0.0109791,10,6,52,0.433197,descriptive; two-sided; no multiple-comparison correction
+lda,rf,acc,16,0.0183208,-0.0126494,7,9,55,0.528168,descriptive; two-sided; no multiple-comparison correction
+lda,rf,macro_f1,16,0.0264521,-0.0067346,8,8,52,0.433197,descriptive; two-sided; no multiple-comparison correction
+lda,mlp,acc,16,0.0421194,0.0426107,14,2,18,0.00762939,descriptive; two-sided; no multiple-comparison correction
+lda,mlp,macro_f1,16,0.0404284,0.0239828,13,3,18,0.00762939,descriptive; two-sided; no multiple-comparison correction
+lda,svm,acc,16,0.0307642,0.0177635,10,6,36,0.104584,descriptive; two-sided; no multiple-comparison correction
+lda,svm,macro_f1,16,0.0238301,0.00674032,9,7,46,0.274445,descriptive; two-sided; no multiple-comparison correction
+knn,rf,acc,16,-0.0146046,-0.0406602,6,10,47,0.297852,descriptive; two-sided; no multiple-comparison correction
+knn,rf,macro_f1,16,0.00933188,-0.0259264,7,9,64,0.86026,descriptive; two-sided; no multiple-comparison correction
+knn,mlp,acc,16,0.00919408,0.00666667,8,7,49,0.53213,descriptive; two-sided; no multiple-comparison correction
+knn,mlp,macro_f1,16,0.0233081,0.0203887,12,4,41,0.175354,descriptive; two-sided; no multiple-comparison correction
+knn,svm,acc,16,-0.00216119,0.0021391,8,8,67,0.97995,descriptive; two-sided; no multiple-comparison correction
+knn,svm,macro_f1,16,0.00670985,0.00854075,8,8,59,0.668549,descriptive; two-sided; no multiple-comparison correction
+rf,mlp,acc,16,0.0237987,0.0167901,11,5,41,0.175354,descriptive; two-sided; no multiple-comparison correction
+rf,mlp,macro_f1,16,0.0139763,0.00944249,10,6,49,0.348389,descriptive; two-sided; no multiple-comparison correction
+rf,svm,acc,16,0.0124434,0.0149897,10,6,48,0.32251,descriptive; two-sided; no multiple-comparison correction
+rf,svm,macro_f1,16,-0.00262203,0.00346018,8,8,62,0.781952,descriptive; two-sided; no multiple-comparison correction
+mlp,svm,acc,16,-0.0113553,-0.00833333,6,10,46,0.274445,descriptive; two-sided; no multiple-comparison correction
+mlp,svm,macro_f1,16,-0.0165983,-0.0136193,4,12,29,0.0443115,descriptive; two-sided; no multiple-comparison correction

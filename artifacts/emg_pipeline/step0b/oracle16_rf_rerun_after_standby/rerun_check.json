@@ -1,0 +1,8 @@
+{
+  "compared": "oracle16 rf rows vs oracle16_rf_rerun_after_standby (timing columns excluded, string compare)",
+  "cells_different": 0,
+  "cells": 272,
+  "confusion_identical": true,
+  "rerun_runtime_s": 281.4,
+  "reason": "oracle16 RF fits spanned a Windows Modern Standby 18:12-19:52 (System log, Kernel-Power 506/507)"
+}
