@@ -1,0 +1,14 @@
+id,task,depends_on,days_opt_exp_pess,loso_runs_screen_full,machine_time,gate,output,start_day_exp,end_day_exp,end_week_opt_exp_pess
+0b,0b. Chẩn đoán người điểm thấp + oracle calibration + hạ tầng,–,2/3/4,0 / 2,≈ 13 min,G0: oracle Δacc ≥ 0.03 → giữ Bước 2; chốt cơ chế lockbox,"diag_low_subjects.md, oracle_calib CSV, experiments.csv",0.0,3.0,0.4/0.6/0.8
+1,1. Lọc theo nguồn dữ liệu (DS1 60 Hz / MyoWare 50 Hz),0b,2/3/4,4 / 2,≈ 18 min,G1: không kém hơn (Δ ≥ −0.015) + PSD sạch,"filter profile, PSD trước/sau, bảng LOSO",3.0,6.0,0.8/1.2/1.6
+2,"2. Few-shot calibration k = 0..3 (+ z-score, fine-tune)",1,4/5/7,50 / 3,≈ 74 min,"G2: gate cải tiến; nếu G0 thất bại → bỏ qua, sang 4",đường cong acc theo k,6.0,11.0,1.6/2.2/3.0
+4,4. Đặc trưng liên kênh + ablation nhóm,2,3/4/6,10 / 2,≈ 24 min,G4: gate cải tiến trên Fist↔Mid+ring,ablation table,11.0,15.0,2.2/3.0/4.2
+3,3. Augmentation biên độ/nhiễu + lọc ngoại lai,4,3/4/6,10 / 2,≈ 73 min,G3: gate cải tiến,bảng augmentation,15.0,19.0,2.8/3.8/5.4
+5,5. Tinh chỉnh mô hình (GroupKFold theo người),3,4/5/8,0 / 2,2–6 h (nested grid) + 13 min,G5: gate cải tiến + độ trễ Pi ≤ 50 ms,"grid results, model card",19.0,24.0,3.6/4.8/7.0
+6,"6. Hậu xử lý (EMA, vote 5–7, hysteresis, ngưỡng)",5,2/2/3,0 / 1,≈ 7 min,G6: acc_decided ↑ ở coverage ≥ 0.95,đường cong acc–coverage,24.0,26.0,4.0/5.2/7.6
+7,7. Kiểm tra nhãn trong trial (tùy chọn),6,1/1.5/3,3 / 1,≈ 10 min,G7: chỉ giữ nếu gate cải tiến,QC nhãn,26.0,27.5,4.2/5.5/8.2
+F,Lockbox 1 lần + refit production + báo cáo cuối,7,2/3/4,0 / 1,≈ 7 min,Go/No-go triển khai,"final report, bundle mới",27.5,30.5,4.6/6.1/9.0
+M1,M1. Bench test + firmware 12 byte + quy đổi ADC→V,–,5/7/10,–,–,,,0.0,7.0,1.0/1.4/2.0
+M2,M2. Thí điểm 1–2 người (cần profile 50 Hz của Bước 1),1,3/5/7,–,–,,,6.0,11.0,1.4/2.2/3.0
+M3,M3. Thu chính thức: phiên A 100 + phiên B 50 trial/người,"M2, 2",10/15/20,–,–,,,11.0,26.0,3.6/5.2/7.0
+M4,M4. Đánh giá domain shift DS1 → MyoWare,"F, M3",3/5/8,–,–,,,30.5,35.5,5.2/7.1/10.6

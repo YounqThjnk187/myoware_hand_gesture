@@ -1,0 +1,22 @@
+{
+ "n20": {
+  "X": 0.03,
+  "p_subject_improves_if_true_effect_X": 0.6689630093067185,
+  "expected_improved": 13.37926018613437,
+  "P_improved_ge_sign_test_k": {
+   "13": 0.6695982998743625,
+   "15": 0.30479362425642575
+  },
+  "power_paired_z_alpha05_two_sided_at_X": 0.49784166849249256
+ },
+ "n16": {
+  "X": 0.035,
+  "p_subject_improves_if_true_effect_X": 0.6949369430003659,
+  "expected_improved": 11.118991088005854,
+  "P_improved_ge_sign_test_k": {
+   "11": 0.6429883126376532,
+   "12": 0.4323050118762297
+  },
+  "power_paired_z_alpha05_two_sided_at_X": 0.5317261928986156
+ }
+}

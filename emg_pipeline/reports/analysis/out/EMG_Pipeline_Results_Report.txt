@@ -1,0 +1,731 @@
+
+BÁO CÁO KẾT QUẢ ĐÃ ĐẠT ĐƯỢC
+Pipeline nhận dạng 5 cử chỉ bàn tay từ sEMG 3 kênh trên dataset DS1
+Tổng hợp từ các artifact trong artifacts/emg_pipeline (không gồm backup_before_production_20261123)
+Mục
+Nội dung
+Ngày lập báo cáo
+09/12/2026
+Dữ liệu
+DS1_EMG_SIGNALS_AVERAGE: 20 người, 5 cử chỉ, 3 kênh, 1000 Hz, mỗi lần lặp 4.5 s
+Nguồn số liệu
+train_report.json, train_report_subject_split.json, evaluation_only/train_report_eval_only.json, log_export.txt, log_trial_split.txt, log_subject_split.txt và các ảnh trong plots/
+Mã nguồn tham chiếu
+emg_pipeline/config.py, processing.py, plot_signals.py
+
+Bản đồ báo cáo
+Bảng dưới liệt kê từng mục của báo cáo, mục đó trả lời câu hỏi gì và nên đọc như thế nào. Dưới tiêu đề của mỗi mục chính có một khung màu xanh nhạt "Mục này cho biết" tóm tắt lại ý đó.
+Mục
+Nội dung
+Trả lời câu hỏi
+1
+Tóm tắt kết quả
+Đã đạt được gì, con số nào quan trọng nhất
+2
+Phạm vi và artifact
+Số liệu lấy từ file nào, file nào còn dùng được
+3
+Dữ liệu và kiểm soát chất lượng
+Bao nhiêu lần lặp hợp lệ, vì sao loại 6 lần lặp
+4
+Pipeline xử lý tín hiệu
+Tín hiệu đi qua những bước nào, hình ảnh từng bước ra sao
+5
+Phương pháp đánh giá
+Chia dữ liệu như thế nào, chọn mô hình ra sao, các chỉ số nghĩa là gì
+6
+Kết quả chia theo trial
+Mô hình đạt bao nhiêu khi người dùng đã có trong tập huấn luyện
+7
+Kết quả chia theo subject
+Mô hình đạt bao nhiêu với người hoàn toàn mới
+8
+Mô hình production
+Mô hình cuối cùng là gì và được huấn luyện thế nào
+9
+Nhận xét và rủi ro
+Điều gì cần thận trọng khi trích dẫn kết quả, điểm chưa nhất quán
+10
+Việc nên làm tiếp
+Các bước cải thiện ưu tiên
+PL
+Phụ lục A–C
+Ma trận nhầm lẫn dạng số, thuật ngữ, số lần lặp theo người
+
+
+1. Tóm tắt kết quả
+Mục này cho biết: các kết luận chính trong một trang. Các mục sau giải thích số liệu được tính như thế nào.
+
+Pipeline hoàn chỉnh: từ tín hiệu thô 3 kênh đến 33 đặc trưng trên mỗi cửa sổ 200 ms, huấn luyện và so sánh 5 mô hình (LDA, kNN, Random Forest, MLP, SVM), kèm mô hình production và bộ ảnh minh họa từng bước.
+Dữ liệu: 2000 lần lặp gốc, giữ 1994 lần lặp hợp lệ sau khi loại 6 lần lặp có nhãn mâu thuẫn (20 người, 161,514 cửa sổ).
+Khi người dùng đã có trong tập huấn luyện (chia theo trial): mô hình được chọn là SVM với CV F1 0.876 và độ chính xác test 0.899 (macro-F1 0.900, sau bỏ phiếu 0.907). Random Forest có độ chính xác test cao nhất (0.918) nhưng chậm hơn khoảng 21 lần mỗi cửa sổ.
+Khi gặp người hoàn toàn mới (chia theo subject): độ chính xác chỉ khoảng 0.628–0.668 (0.668 cho LDA, 0.641 cho RF được triển khai). Đây là con số thực tế hơn cho một người dùng chưa từng có dữ liệu trong huấn luyện.
+Cử chỉ dễ và khó: Rest và Finger extension nhận dạng tốt nhất. Lỗi chính là nhầm giữa Fist và Middle+ring flexion, và giữa Thumb flexion với Finger extension.
+Điểm cần xử lý: khoảng cách lớn giữa hai cách chia dữ liệu, bộ lọc notch cấu hình 50 Hz trong khi tín hiệu có đỉnh gần 60 Hz, và nhật ký log_trial_split.txt đã cũ so với train_report.json (xem mục 9).
+Bảng 1. Số liệu chính
+Chỉ số
+Chia theo trial (SVM được chọn)
+Chia theo subject (RF được triển khai)
+Độ chính xác test
+0.899
+0.641
+F1 macro test
+0.900
+0.632
+Độ chính xác sau bỏ phiếu
+0.907
+0.631
+CV F1 trên tập huấn luyện
+0.876 ± 0.019
+0.704 ± 0.081
+Thời gian suy luận mỗi cửa sổ
+0.46 ms
+9.71 ms
+
+2. Phạm vi và artifact được sử dụng
+Mục này cho biết: báo cáo dùng những file nào trong artifacts và vai trò của từng file. Thư mục backup_before_production_20261123 không được sử dụng.
+
+Bảng 2. Danh sách artifact
+File
+Vai trò
+Ghi chú
+log_export.txt
+Nhật ký xuất CSV từ TDMS và đếm số lần lặp mỗi người
+Chỉ ghi lần xuất P3.csv ở lần chạy cuối
+log_trial_split.txt
+Nhật ký huấn luyện, chia theo trial
+Chỉ có 4 mô hình, RF được chọn; cũ hơn train_report.json (mục 9)
+log_subject_split.txt
+Nhật ký huấn luyện, chia theo subject
+4 mô hình, RF được triển khai
+train_report.json
+Báo cáo chính: dữ liệu, đánh giá 5 mô hình, thông tin production
+Nguồn số liệu chính của báo cáo này
+train_report_subject_split.json
+Kết quả chia theo subject, gồm ma trận nhầm lẫn
+Không có SVM
+evaluation_only/train_report_eval_only.json
+Chạy chỉ đánh giá SVM (--deploy svm, --no-production)
+Số liệu SVM trùng với train_report.json (trừ ms/window)
+confusion_matrix.png và evaluation_only/*.png
+Ma trận nhầm lẫn chuẩn hóa của SVM
+confusion_matrix_properties.png đã đối chiếu, khớp với JSON
+plots/ (12 ảnh)
+Ảnh từng bước xử lý cho Mov1 trial 289 (Fist) và Mov3 trial 100 (Rest)
+Gồm 6 ảnh cho mỗi trial
+
+Lưu ý nguồn gốc: các đường dẫn trong log và JSON trỏ tới D:\pro5\UIT\mon_hoc\HK7\CE206_DoAn2\..., tức là các artifact được tạo trên máy khác rồi đưa vào repo. File mô hình gesture_model.joblib không có trong thư mục artifacts hiện tại, nên muốn dùng mô hình production cần huấn luyện lại.
+3. Dữ liệu đầu vào và kiểm soát chất lượng
+Mục này cho biết: dữ liệu thực sự dùng để huấn luyện gồm những gì, và vì sao có sự khác biệt so với 2000 lần lặp công bố.
+
+Dữ liệu: 2000 lần lặp gốc × 3 kênh × 4500 mẫu ở 1000 Hz, 20 người.
+Loại 6 lần lặp: các bản ghi xuất hiện trong hai file MovK khác nhau với nhãn khác nhau, nên không thể biết nhãn đúng. Các lần lặp bị loại (Mov, trial): (1, 199), (2, 60), (2, 181), (3, 41), (3, 400), (4, 381).
+Còn 1994 lần lặp hợp lệ, mỗi lần lặp cho 81 cửa sổ.
+Ánh xạ trial sang người dùng không còn giả định cố định 20 lần lặp mỗi người. Log xuất dữ liệu cho thấy 24 lần lặp có người khác với giả định đó, nên pipeline dùng trial_index.csv lấy từ các file TDMS. Số lần lặp mỗi người dao động từ 96 đến 101 (Phụ lục C).
+4. Pipeline xử lý tín hiệu và trích xuất đặc trưng
+Mục này cho biết: tín hiệu thô được biến thành đặc trưng như thế nào, kèm ảnh minh họa từng bước. Các tham số lấy từ emg_pipeline/config.py.
+
+Bảng 3. Các bước xử lý
+Bước
+Tham số
+Mục đích
+Loại thành phần DC
+Trừ trung bình 300 mẫu đầu
+Loại độ lệch một chiều của điện cực
+Lọc notch
+50 Hz, Q = 30
+Khử nhiễu lưới điện
+Lọc thông dải
+Butterworth bậc 4, 20–450 Hz
+Giữ dải tần của cơ, bỏ chuyển động chậm và nhiễu cao tần
+Bỏ đoạn quá độ
+300 mẫu đầu (0.3 s)
+Tránh méo do bộ lọc IIR mới khởi động
+Hiệu chuẩn biên độ
+Chia cho phân vị 95 của RMS cửa sổ, theo từng người và từng kênh
+Đưa biên độ của các người về cùng thang
+Chia cửa sổ
+200 ms, bước 50 ms (chồng lấp 75%)
+Tạo mẫu huấn luyện, 81 cửa sổ mỗi lần lặp
+Đặc trưng
+33 = 11 × 3 kênh
+logMAV, logRMS, logWL, ZC, SSC, MNF, MDF, AR1–AR4
+Hậu xử lý
+Bỏ phiếu 3 cửa sổ, ngưỡng xác suất 0.6
+Ổn định kết quả theo thời gian
+
+Số cửa sổ mỗi lần lặp là ⌊(4500 − 300 − 200) / 50⌋ + 1 = 81. Con số 87 của file EMG_S trong dataset gốc tính trên cả 4500 mẫu, trong khi pipeline này bỏ 300 mẫu quá độ.
+4.1. Tín hiệu thô: Fist và Rest
+Ảnh bên trái là cả lần lặp 4.5 s, ảnh bên phải phóng to 0.5 s để thấy dạng sóng. Đường đậm là RMS trượt 200 ms.
+
+Hình 1. Tín hiệu thô, Mov1 (Fist), trial 289, người 15.
+
+Hình 2. Tín hiệu thô, Mov3 (Rest), trial 100, người 5.
+Theo ước lượng từ đồ thị, ở Fist biên độ đỉnh khoảng ±0.5 V và RMS cỡ 0.07–0.2 V tùy kênh. Ở Rest biên độ đỉnh chỉ cỡ ±0.05 V và RMS cỡ 0.02–0.04 V, thấp hơn khoảng 3–5 lần. Sự khác biệt biên độ này giải thích một phần vì sao Rest có điểm nhận dạng cao nhất.
+Rest trial 100 có một xung lớn ở kênh 3 quanh giây thứ 4 (khoảng ±0.45 V), nhiều khả năng là nhiễu chuyển động. Kênh 1 của trial này có độ lệch DC cỡ −0.03 V, sẽ bị bước loại DC xử lý.
+4.2. Lọc tín hiệu
+Tác dụng của bộ lọc khó thấy trong miền thời gian, nên ảnh này vẽ thêm phổ công suất Welch của tín hiệu trước và sau lọc. Các đường nét đứt đánh dấu tần số notch và hai cạnh dải thông.
+
+Hình 3. Lọc tín hiệu: dạng sóng (trái) và phổ PSD (phải), Mov1 trial 289.
+Thông dải 20–450 Hz loại phần năng lượng dưới 20 Hz và trên khoảng 450 Hz (phổ sau lọc giảm mạnh gần 500 Hz).
+Phổ kênh 3 có hai đỉnh nhọn gần 60 Hz và 180 Hz. Notch cấu hình 50 Hz không nằm trên các đỉnh này (xem mục 9).
+4.3. Hiệu chuẩn biên độ
+Hiệu chuẩn chỉ chia tín hiệu cho một hệ số của từng kênh nên hình dạng sóng không đổi, chỉ thang đo thay đổi. Sau hiệu chuẩn, mức RMS cỡ 1 đơn vị là mức tham chiếu của người đó.
+
+Hình 4. Tín hiệu sau hiệu chuẩn; đường nét đứt là mức tham chiếu RMS = 1.0.
+Ở trial này RMS dao động quanh 0.5–1.2. Kênh 3 nằm dưới mức tham chiếu trong phần lớn lần lặp, tức trong trial này kênh 3 yếu hơn mức mạnh nhất (phân vị 95) của chính người đó.
+4.4. Chia cửa sổ
+
+Hình 5. Các cửa sổ 200 ms, bước 50 ms; w0 bắt đầu tại 0.3 s vì 300 mẫu đầu đã bị bỏ.
+Mỗi cửa sổ lùi so với cửa sổ trước 50 ms nên hai cửa sổ liền nhau dùng chung 150 ms (75%). Đây là lý do cần chia train/test theo lần lặp hoặc theo người chứ không theo cửa sổ.
+4.5. Đặc trưng
+
+Hình 6. Quỹ đạo 33 đặc trưng theo thời gian (z-score trong từng lần lặp, chỉ để hiển thị); trên cùng là RMS ba kênh.
+Mỗi hàng là một đặc trưng, mỗi cột là một cửa sổ. Màu đỏ là cao hơn trung bình của chính đặc trưng đó, màu xanh là thấp hơn. Ví dụ ở kênh 3, các đặc trưng MDF, MNF và AR4 thay đổi mạnh quanh giây 3.7–4.0, đúng lúc RMS kênh 3 tăng lên. Điều này cho thấy đặc trưng bám theo tín hiệu. Bộ phân loại vẫn nhận giá trị gốc, không phải z-score.
+Còn thiếu: plots/ còn ảnh 06_raw_filtered_waveforms (so sánh dạng sóng thô và đã lọc) cho cả hai trial; báo cáo này không phân tích ảnh đó.
+
+5. Phương pháp đánh giá
+Mục này cho biết: cách chia dữ liệu, cách chọn mô hình và ý nghĩa các chỉ số. Cách chia dữ liệu quyết định con số báo cáo có phản ánh thực tế hay không.
+
+Bảng 4. Hai cách chia dữ liệu
+
+Chia theo trial
+Chia theo subject
+Cách chia
+Chia ngẫu nhiên các lần lặp (random_state 42): 1595 train, 399 test
+Giữ nguyên toàn bộ dữ liệu của 4 người làm test: 1595 train, 399 test
+Số cửa sổ
+129,195 train, 32,319 test
+129,195 train, 32,319 test
+Người trong test
+Cả 20 người (đã thấy các lần lặp khác của họ khi huấn luyện)
+4 người chưa từng thấy
+Hiệu chuẩn
+Theo từng người, chỉ tính từ các lần lặp train
+Người mới dùng hệ số chung (trung vị các người train), theo mô tả hiệu chuẩn trong báo cáo
+Trả lời câu hỏi
+Hệ thống chạy tốt thế nào với người đã có dữ liệu cá nhân
+Hệ thống chạy tốt thế nào với người hoàn toàn mới
+
+Chọn mô hình: chỉ dựa trên CV F1 trung bình trên tập train, không nhìn tập test, đúng theo mô tả trong train_report.json.
+Số cửa sổ huấn luyện: LDA và Random Forest dùng toàn bộ 129,195 cửa sổ; kNN, MLP và SVM bị giới hạn 15,000 cửa sổ (n_fit_windows).
+Chỉ số: độ chính xác và F1 macro tính trên từng cửa sổ; độ chính xác sau bỏ phiếu tính sau khi đa số 3 cửa sổ liên tiếp; ms/window là thời gian suy luận một cửa sổ trên máy chạy huấn luyện (giải thích đầy đủ ở Phụ lục B).
+Cân bằng lớp: tập test có khoảng 80 lần lặp mỗi cử chỉ (6480 cửa sổ mỗi lớp, riêng một lớp 6399), nên độ chính xác và F1 macro gần như trùng nhau.
+6. Kết quả: chia theo trial
+Mục này cho biết: hiệu năng của 5 mô hình khi tập test chứa các lần lặp khác của chính những người đã có trong huấn luyện.
+
+Bảng 5. Kết quả 5 mô hình, chia theo trial (* = mô hình được chọn)
+Mô hình
+CV F1
+Acc test
+F1 macro test
+Acc sau bỏ phiếu
+ms/cửa sổ
+Cửa sổ huấn luyện
+LDA
+0.735 ± 0.019
+0.742
+0.743
+0.745
+0.16
+129,195
+kNN
+0.853 ± 0.017
+0.864
+0.865
+0.887
+0.64
+15,000
+Random Forest
+0.875 ± 0.018
+0.918
+0.918
+0.914
+9.76
+129,195
+MLP
+0.868 ± 0.015
+0.896
+0.896
+0.903
+0.19
+15,000
+SVM (RBF) *
+0.876 ± 0.019
+0.899
+0.900
+0.907
+0.46
+15,000
+
+SVM được chọn vì CV F1 cao nhất (0.876), nhưng chênh Random Forest (0.875) chỉ khoảng 0.001, nhỏ hơn nhiều so với độ lệch chuẩn (khoảng 0.018). Hai mô hình về thực tế ngang nhau theo CV.
+Random Forest có độ chính xác test cao nhất (0.918) nhưng mất 9.8 ms mỗi cửa sổ so với 0.46 ms của SVM. Bước trượt là 50 ms nên cả hai vẫn kịp thời gian thực, nhưng SVM nhẹ hơn nhiều cho thiết bị nhúng.
+Bỏ phiếu 3 cửa sổ tăng độ chính xác của SVM từ 0.899 lên 0.907, nhưng không tăng với Random Forest.
+LDA thấp nhất (0.742), cho thấy ranh giới giữa các cử chỉ không tuyến tính.
+Bảng 6. Kết quả từng cử chỉ, SVM chia theo trial
+Cử chỉ
+Số cửa sổ test
+Precision
+Recall
+F1
+Fist
+6,480
+0.840
+0.827
+0.833
+Thumb flexion
+6,480
+0.878
+0.921
+0.899
+Rest
+6,399
+0.966
+0.967
+0.966
+Finger extension
+6,480
+0.957
+0.921
+0.939
+Middle+ring flexion
+6,480
+0.860
+0.863
+0.861
+
+Rest đạt F1 cao nhất (0.966), phù hợp với việc biên độ của Rest thấp hơn hẳn. Fist và Middle+ring flexion thấp nhất (0.833 và 0.861), nhầm lẫn lẫn nhau là chủ yếu: 12.7% cửa sổ Fist bị gán thành Middle+ring và 11.7% chiều ngược lại.
+7. Kết quả: chia theo subject
+Mục này cho biết: hiệu năng khi tập test là những người mà mô hình chưa từng thấy. Đây là kịch bản gần với việc đưa hệ thống cho người dùng mới.
+
+Bảng 7. Kết quả 4 mô hình, chia theo subject (* = mô hình được triển khai theo CV); SVM chưa được chạy ở cách chia này
+Mô hình
+CV F1
+Acc test
+F1 macro test
+Acc sau bỏ phiếu
+ms/cửa sổ
+LDA
+0.666 ± 0.094
+0.668
+0.666
+0.666
+0.24
+kNN
+0.613 ± 0.049
+0.628
+0.621
+0.633
+1.93
+Random Forest *
+0.704 ± 0.081
+0.641
+0.632
+0.631
+9.71
+MLP
+0.642 ± 0.100
+0.649
+0.639
+0.646
+0.22
+
+
+Hình 7. So sánh độ chính xác test giữa hai cách chia dữ liệu.
+Độ chính xác giảm từ 0.918 xuống 0.641 với Random Forest, tức mất 27.7 điểm phần trăm; với MLP giảm 24.8 điểm, với kNN giảm 23.6 điểm.
+LDA ít bị ảnh hưởng nhất (giảm 7.4 điểm) và lại là mô hình tốt nhất ở cách chia này, gợi ý rằng mô hình đơn giản tổng quát hóa qua người dùng tốt hơn mô hình phức tạp.
+CV F1 có độ lệch chuẩn lớn (0.05–0.10, so với 0.015–0.02 khi chia theo trial), cho thấy chất lượng phụ thuộc nhiều vào người được chọn.
+
+Hình 8. Ma trận nhầm lẫn chuẩn hóa theo hàng: SVM chia theo trial (trái) và Random Forest chia theo subject (phải).
+Bảng 8. Kết quả từng cử chỉ, Random Forest chia theo subject
+Cử chỉ
+Số cửa sổ test
+Precision
+Recall
+F1
+Fist
+6,480
+0.500
+0.359
+0.418
+Thumb flexion
+6,480
+0.587
+0.504
+0.543
+Rest
+6,480
+0.994
+0.772
+0.869
+Finger extension
+6,480
+0.606
+0.963
+0.744
+Middle+ring flexion
+6,399
+0.572
+0.606
+0.589
+
+Với người mới, Fist chỉ đạt recall 0.36: 29% cửa sổ Fist bị nhận thành Finger extension và 26% thành Middle+ring. Rest có precision 0.994 nhưng recall 0.77, vì 22% cửa sổ Rest bị nhận thành Thumb flexion. Finger extension có recall 0.96 nhưng precision chỉ 0.61, vì nhiều cử chỉ khác bị kéo về lớp này.
+8. Mô hình production
+Mục này cho biết: mô hình cuối cùng được huấn luyện thế nào và vì sao nó không có điểm số riêng.
+
+Bảng 9. Mô hình production
+Thuộc tính
+Giá trị
+Mô hình
+SVM: StandardScaler + SVC(C = 10, kernel RBF mặc định, probability = True)
+Dữ liệu huấn luyện
+Toàn bộ 1994 lần lặp hợp lệ, 161,514 cửa sổ, 20 người
+Hiệu chuẩn
+Theo từng người, dùng mọi lần lặp hợp lệ của người đó; hệ số chung là trung vị 20 hệ số, phân vị 95
+Lựa chọn mô hình
+Theo CV F1 trên tập train trong phần đánh giá (SVM 0.876)
+Điểm số
+Không có điểm riêng, vì các lần lặp test của phần đánh giá nằm trong dữ liệu huấn luyện
+Ước lượng hiệu năng
+Dùng khối evaluation (SVM: acc 0.899, F1 0.900)
+
+9. Nhận xét, rủi ro và điểm chưa nhất quán
+Mục này cho biết: những điều cần cân nhắc trước khi trích dẫn kết quả hoặc sử dụng mô hình, theo thứ tự ưu tiên.
+
+Bảng 10. Danh sách điểm cần lưu ý
+#
+Vấn đề
+Bằng chứng
+Hệ quả và đề xuất
+1
+Con số 0.90–0.92 chỉ đúng khi người dùng đã có dữ liệu trong huấn luyện
+Chia theo subject: 0.63–0.67
+Báo cáo cả hai con số; không trình bày 0.90 như độ chính xác với người mới
+2
+Hai lần chạy không so sánh trực tiếp được
+Chia theo subject chưa có SVM; chọn RF
+Chạy SVM cho cách chia theo subject
+3
+log_trial_split.txt cũ hơn train_report.json
+Log: 4 mô hình, RF được chọn và huấn luyện production; JSON: 5 mô hình, SVM
+Dùng JSON làm nguồn chính; chạy lại để tạo log mới
+4
+SVM và RF ngang nhau theo CV
+0.876 và 0.875, độ lệch chuẩn ≈ 0.018
+Chọn SVM theo tốc độ là hợp lý, nhưng không nên nói SVM tốt hơn RF
+5
+Mô hình production khác mô hình được đánh giá
+Đánh giá: SVM fit 15,000 cửa sổ; production: 161,514 cửa sổ
+Xem số liệu đánh giá là ước lượng gần đúng, không phải điểm của production
+6
+Notch 50 Hz trong khi dataset thu ở môi trường 60 Hz
+Phổ kênh 3 có đỉnh gần 60 Hz và 180 Hz; bài báo gốc mô tả notch analog 60 Hz
+Thử notch 60 Hz và so sánh F1; có thể kèm khử hài 180 Hz
+7
+Phổ thô chưa thấy suy giảm rõ trên 400 Hz
+Phổ PSD ảnh 02, kênh 2 và 3
+Kiểm tra lại dải tần thực tế; bài báo nêu lọc analog 20–400 Hz
+8
+Nhiễu chuyển động còn trong dữ liệu
+Rest trial 100: xung ±0.45 V ở kênh 3
+Cân nhắc loại lần lặp hoặc cửa sổ có biên độ bất thường
+9
+Mô hình production không có trong artifacts
+Thiếu gesture_model.joblib; đường dẫn trỏ tới D:\
+Huấn luyện lại trên máy hiện tại trước khi chạy dự đoán
+10
+Hiệu chuẩn theo người cần dữ liệu của người đó
+Người mới dùng hệ số chung ở cách chia theo subject
+Có thể là một nguyên nhân làm giảm điểm; cần thu vài lần lặp hiệu chuẩn cho người dùng mới
+
+10. Việc nên làm tiếp
+Mục này cho biết: các bước cải thiện, xếp theo mức độ ảnh hưởng đến kết luận của báo cáo.
+
+Đánh giá leave-one-subject-out (hoặc nhóm) cho cả 5 mô hình để có con số tin cậy hơn 4 người test, kèm bảng điểm theo từng người.
+Thử notch 60 Hz và so sánh F1 theo cả hai cách chia dữ liệu.
+Giảm khoảng cách giữa người đã biết và người mới: chuẩn hóa theo người dùng với vài lần lặp hiệu chuẩn, hoặc huấn luyện lại nhẹ (few-shot) trên người mới.
+Phân tích lỗi Fist ↔ Middle+ring và Thumb ↔ Finger: xem xét thêm đặc trưng đa kênh (tỷ lệ RMS giữa các kênh) hoặc bộ cử chỉ.
+Chạy lại huấn luyện để tạo log đồng bộ với train_report.json, tái tạo mô hình production và lưu số liệu cùng phiên bản mã nguồn.
+Kiểm thử trên phần cứng MyoWare: dữ liệu huấn luyện là từ hệ thu khác (3 kênh, 1000 Hz, mạch tự chế), nên cần xác nhận hiệu năng khi đổi thiết bị.
+
+Phụ lục A. Ma trận nhầm lẫn dạng số
+Mục này cho biết: số cửa sổ thật sự trong từng ô. Hàng là nhãn thật, cột là nhãn dự đoán, thứ tự: Fist, Thumb, Rest, Finger, Middle+ring.
+
+Bảng 11. SVM, chia theo trial
+Thật \ Dự đoán
+Fist
+Thumb
+Rest
+Finger
+Mid+ring
+Fist
+5,359
+233
+11
+54
+823
+Thumb
+124
+5,966
+205
+98
+87
+Rest
+0
+187
+6,186
+26
+0
+Finger
+144
+363
+4
+5,966
+3
+Mid+ring
+755
+46
+0
+88
+5,591
+
+Bảng 12. Random Forest, chia theo trial
+Thật \ Dự đoán
+Fist
+Thumb
+Rest
+Finger
+Mid+ring
+Fist
+5,655
+195
+14
+66
+550
+Thumb
+141
+5,993
+128
+86
+132
+Rest
+0
+103
+6,279
+17
+0
+Finger
+149
+303
+15
+6,000
+13
+Mid+ring
+621
+29
+0
+95
+5,735
+
+Bảng 13. Random Forest, chia theo subject
+Thật \ Dự đoán
+Fist
+Thumb
+Rest
+Finger
+Mid+ring
+Fist
+2,325
+608
+0
+1,870
+1,677
+Thumb
+152
+3,269
+21
+1,823
+1,215
+Rest
+0
+1,455
+5,003
+15
+7
+Finger
+0
+232
+9
+6,237
+2
+Mid+ring
+2,171
+7
+0
+341
+3,880
+
+Bảng 14. LDA, chia theo subject
+Thật \ Dự đoán
+Fist
+Thumb
+Rest
+Finger
+Mid+ring
+Fist
+3,598
+561
+2
+889
+1,430
+Thumb
+47
+3,058
+39
+2,268
+1,068
+Rest
+0
+2,001
+4,412
+66
+1
+Finger
+19
+428
+2
+6,014
+17
+Mid+ring
+1,834
+4
+1
+42
+4,518
+
+Phụ lục B. Giải thích thuật ngữ
+Thuật ngữ
+Ý nghĩa
+Lần lặp (trial)
+Một lần thực hiện một cử chỉ, dài 4.5 s
+Cửa sổ
+Đoạn 200 ms của một lần lặp, là đơn vị phân loại
+CV F1
+F1 macro trung bình khi kiểm định chéo trên tập huấn luyện, dùng để chọn mô hình. Ký hiệu ± là độ lệch chuẩn giữa các fold
+Acc test
+Tỷ lệ cửa sổ test được phân loại đúng
+F1 macro
+Trung bình F1 của từng lớp, mỗi lớp có trọng số như nhau
+Acc sau bỏ phiếu
+Độ chính xác sau khi lấy đa số trong 3 cửa sổ liên tiếp
+Precision / Recall
+Precision: trong các cửa sổ dự đoán là lớp đó, bao nhiêu đúng. Recall: trong các cửa sổ thật của lớp đó, bao nhiêu được nhận ra
+Ma trận nhầm lẫn
+Bảng đếm số cửa sổ theo cặp (nhãn thật, nhãn dự đoán)
+ms/cửa sổ
+Thời gian suy luận trung bình một cửa sổ
+Chia theo trial / subject
+Chia tập train/test theo lần lặp / theo người (mục 5)
+Hiệu chuẩn
+Chia tín hiệu cho phân vị 95 của RMS cửa sổ của từng người và kênh
+logMAV, logRMS, logWL
+Logarit của biên độ trung bình tuyệt đối, RMS, độ dài đường tín hiệu
+ZC, SSC
+Số lần cắt qua 0, số lần đổi dấu độ dốc (có ngưỡng)
+MNF, MDF
+Tần số trung bình, tần số trung vị của phổ
+AR1–AR4
+Hệ số mô hình tự hồi quy bậc 4
+PSD
+Mật độ phổ công suất (Welch)
+
+Phụ lục C. Số lần lặp theo người
+Người
+Theo trial_index.csv
+Hợp lệ sau khi loại
+Đã loại
+1
+99
+99
+0
+2
+100
+100
+0
+3
+98
+96
+2
+4
+100
+100
+0
+5
+100
+100
+0
+6
+100
+100
+0
+7
+101
+101
+0
+8
+100
+100
+0
+9
+100
+100
+0
+10
+100
+98
+2
+11
+101
+101
+0
+12
+100
+100
+0
+13
+101
+101
+0
+14
+100
+100
+0
+15
+100
+100
+0
+16
+100
+100
+0
+17
+100
+100
+0
+18
+100
+100
+0
+19
+100
+100
+0
+20
+100
+98
+2
+Tổng
+2000
+1994
+6
+

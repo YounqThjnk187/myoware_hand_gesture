@@ -1,0 +1,90 @@
+{
+  "collapsed_pairs": [
+    {
+      "subject": 2,
+      "class": "fist",
+      "n_models_recall_lt_0.10": 4,
+      "recall_mean_5_models": 0.145
+    },
+    {
+      "subject": 4,
+      "class": "fist",
+      "n_models_recall_lt_0.10": 3,
+      "recall_mean_5_models": 0.071
+    },
+    {
+      "subject": 8,
+      "class": "fist",
+      "n_models_recall_lt_0.10": 4,
+      "recall_mean_5_models": 0.096
+    },
+    {
+      "subject": 9,
+      "class": "fist",
+      "n_models_recall_lt_0.10": 5,
+      "recall_mean_5_models": 0.043
+    },
+    {
+      "subject": 11,
+      "class": "thumb",
+      "n_models_recall_lt_0.10": 5,
+      "recall_mean_5_models": 0.002
+    },
+    {
+      "subject": 15,
+      "class": "fist",
+      "n_models_recall_lt_0.10": 3,
+      "recall_mean_5_models": 0.102
+    },
+    {
+      "subject": 18,
+      "class": "thumb",
+      "n_models_recall_lt_0.10": 5,
+      "recall_mean_5_models": 0.043
+    },
+    {
+      "subject": 18,
+      "class": "middle_ring",
+      "n_models_recall_lt_0.10": 3,
+      "recall_mean_5_models": 0.092
+    },
+    {
+      "subject": 19,
+      "class": "thumb",
+      "n_models_recall_lt_0.10": 4,
+      "recall_mean_5_models": 0.103
+    },
+    {
+      "subject": 19,
+      "class": "finger",
+      "n_models_recall_lt_0.10": 5,
+      "recall_mean_5_models": 0.016
+    },
+    {
+      "subject": 20,
+      "class": "thumb",
+      "n_models_recall_lt_0.10": 4,
+      "recall_mean_5_models": 0.058
+    }
+  ],
+  "n_subjects_with_collapse": 9,
+  "subjects_with_collapse": [
+    2,
+    4,
+    8,
+    9,
+    11,
+    15,
+    18,
+    19,
+    20
+  ],
+  "collapses_per_class": {
+    "fist": 5,
+    "thumb": 4,
+    "middle_ring": 1,
+    "finger": 1
+  },
+  "mean_acc_subjects_with_collapse": 0.5966915777777778,
+  "mean_acc_subjects_without_collapse": 0.6862372181818182
+}

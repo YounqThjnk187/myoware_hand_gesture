@@ -1,0 +1,20 @@
+{
+  "bundle": "artifacts\\emg_pipeline\\evaluation_only\\gesture_model_eval_only.joblib",
+  "model_name": "svm",
+  "training_scope": "train_partition",
+  "n_windows": 32319,
+  "n_trials": 399,
+  "labels_constant_within_81_window_blocks": true,
+  "acc_predict": 0.898387945171571,
+  "acc_argmax_proba": 0.8994090163680807,
+  "disagree_rate_predict_vs_argmax": 0.004610291159998762,
+  "n_disagree": 149,
+  "acc_voted_strict": 0.9072681704260651,
+  "acc_voted_decided": 0.9210038634293433,
+  "coverage": 0.9850861722206752,
+  "train_report_svm_test_accuracy": 0.8994090163680807,
+  "train_report_svm_test_voted_accuracy": 0.9072681704260651,
+  "pi_evaluate_model_accuracy_from_Pi_deployment_result_txt": 0.898387945171571,
+  "eval_report_exists": true,
+  "inference_seconds_pc": 17.86216280000008
+}

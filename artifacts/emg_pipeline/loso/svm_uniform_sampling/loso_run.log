@@ -1,0 +1,32 @@
+LOSO evaluation  2026-12-13 17:04:55
+args: {'models': "['svm']", 'n_jobs': '10', 'seed': '42', 'n_fit_windows': '15000', 'sampling': 'uniform', 'diag_predict_agreement': 'True', 'smoke': 'False', 'out_dir': 'artifacts\\emg_pipeline\\loso\\svm_uniform_sampling', 'rebuild': 'False'}
+Dropped 6 trials that duplicate another trial with a different label
+Dataset: 1994 trials, 20 subjects; folds: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20]; models: ['svm']
+Cached own-calibration features: 161514 windows x 33 features (2.4 s)
+[  1/20] svm  S1  acc 0.601 F1 0.612 voted 0.618 cov 0.980  fit 15.6s
+[  2/20] svm  S4  acc 0.795 F1 0.755 voted 0.782 cov 0.981  fit 15.2s
+[  3/20] svm  S6  acc 0.511 F1 0.495 voted 0.516 cov 0.973  fit 15.5s
+[  4/20] svm  S5  acc 0.763 F1 0.732 voted 0.768 cov 0.986  fit 15.8s
+[  5/20] svm  S3  acc 0.732 F1 0.723 voted 0.734 cov 0.982  fit 16.5s
+[  6/20] svm  S9  acc 0.648 F1 0.574 voted 0.645 cov 0.983  fit 16.2s
+[  7/20] svm  S8  acc 0.727 F1 0.674 voted 0.731 cov 0.983  fit 15.7s
+[  8/20] svm  S2  acc 0.714 F1 0.684 voted 0.702 cov 0.983  fit 16.2s
+[  9/20] svm  S7  acc 0.711 F1 0.691 voted 0.721 cov 0.983  fit 15.7s
+[ 10/20] svm  S10 acc 0.692 F1 0.646 voted 0.683 cov 0.983  fit 16.1s
+[ 11/20] svm  S12 acc 0.506 F1 0.497 voted 0.506 cov 0.981  fit 15.4s
+[ 12/20] svm  S11 acc 0.517 F1 0.473 voted 0.502 cov 0.973  fit 16.4s
+[ 13/20] svm  S17 acc 0.520 F1 0.504 voted 0.491 cov 0.981  fit 15.7s
+[ 14/20] svm  S13 acc 0.841 F1 0.842 voted 0.852 cov 0.983  fit 16.2s
+[ 15/20] svm  S19 acc 0.432 F1 0.349 voted 0.429 cov 0.983  fit 15.8s
+[ 16/20] svm  S20 acc 0.575 F1 0.555 voted 0.588 cov 0.982  fit 16.0s
+[ 17/20] svm  S14 acc 0.656 F1 0.654 voted 0.670 cov 0.971  fit 16.4s
+[ 18/20] svm  S16 acc 0.729 F1 0.712 voted 0.722 cov 0.983  fit 16.0s
+[ 19/20] svm  S18 acc 0.513 F1 0.436 voted 0.506 cov 0.985  fit 16.4s
+[ 20/20] svm  S15 acc 0.519 F1 0.479 voted 0.520 cov 0.982  fit 16.4s
+
+Model | acc mean ± std | min | F1 mean ± std | voted strict | coverage
+SVM   | 0.635 ± 0.117 | 0.432 | 0.604 ± 0.127 | 0.634 | 0.981
+
+Reference: old single subject split (held out S1, S2, S16, S18)
+
+Outputs -> artifacts\emg_pipeline\loso\svm_uniform_sampling  (total 59.0 s)

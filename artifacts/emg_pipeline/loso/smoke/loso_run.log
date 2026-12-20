@@ -1,0 +1,15 @@
+LOSO evaluation  2026-12-13 16:48:31
+args: {'models': "['lda']", 'n_jobs': '2', 'seed': '42', 'n_fit_windows': '15000', 'sampling': 'stratified', 'diag_predict_agreement': 'False', 'smoke': 'True', 'out_dir': 'D:\\pro5\\UIT\\mon_hoc\\HK7\\CE206_DoAn2\\myoware_hand_gesture\\artifacts\\emg_pipeline\\loso\\smoke', 'rebuild': 'False'}
+Dropped 6 trials that duplicate another trial with a different label
+Dataset: 500 trials, 20 subjects; folds: [1, 2]; models: ['lda']
+Cached own-calibration features: 40500 windows x 33 features (0.6 s)
+[  1/2] lda  S1  acc 0.526 F1 0.503 voted 0.531 cov 0.974  fit 0.1s
+[  2/2] lda  S2  acc 0.818 F1 0.794 voted 0.817 cov 0.982  fit 0.1s
+
+Model | acc mean ± std | min | F1 mean ± std | voted strict | coverage
+LDA   | 0.672 ± 0.207 | 0.526 | 0.649 ± 0.205 | 0.674 | 0.978
+
+Reference: old single subject split (held out S1, S2, S16, S18)
+  lda  old 0.668 | LOSO all 0.672 | LOSO on S1/2/16/18 (pooled) 0.672
+
+Outputs -> D:\pro5\UIT\mon_hoc\HK7\CE206_DoAn2\myoware_hand_gesture\artifacts\emg_pipeline\loso\smoke  (total 4.7 s)

@@ -1,0 +1,56 @@
+{
+  "ratio_own_over_global_min_per_channel": [
+    0.36883679789410595,
+    0.42604193346404173,
+    0.4145534216812953
+  ],
+  "ratio_own_over_global_max_per_channel": [
+    2.393569741162037,
+    2.636888389712322,
+    1.9075391725630997
+  ],
+  "n_subjects_any_channel_off_by_more_than_x1.5": 15,
+  "n_subjects_any_channel_off_by_more_than_x2": 8,
+  "correlations": {
+    "mean_abs_log2_ratio vs acc_mean_5_models": {
+      "spearman_rho": 0.09022556390977443,
+      "p": 0.705213030860713
+    },
+    "mean_abs_log2_ratio vs rest_recall_mean_5_models": {
+      "spearman_rho": -0.006769462682562611,
+      "p": 0.9774031102603566
+    },
+    "max_abs_log2_ratio vs acc_mean_5_models": {
+      "spearman_rho": 0.11729323308270674,
+      "p": 0.6223789817630219
+    },
+    "max_abs_log2_ratio vs rest_recall_mean_5_models": {
+      "spearman_rho": 0.3700639599800894,
+      "p": 0.10826649766894862
+    },
+    "ratio_ch1 vs acc_mean_5_models": {
+      "spearman_rho": 0.21353383458646616,
+      "p": 0.366020638339514
+    },
+    "ratio_ch1 vs rest_recall_mean_5_models": {
+      "spearman_rho": 0.41293722363631924,
+      "p": 0.07036605177243367
+    },
+    "ratio_ch2 vs acc_mean_5_models": {
+      "spearman_rho": 0.07669172932330826,
+      "p": 0.74793344754194
+    },
+    "ratio_ch2 vs rest_recall_mean_5_models": {
+      "spearman_rho": -0.07747273958932765,
+      "p": 0.7454474593240562
+    },
+    "ratio_ch3 vs acc_mean_5_models": {
+      "spearman_rho": -0.07218045112781954,
+      "p": 0.7623392575365604
+    },
+    "ratio_ch3 vs rest_recall_mean_5_models": {
+      "spearman_rho": -0.0654381392647719,
+      "p": 0.7840090556537449
+    }
+  }
+}

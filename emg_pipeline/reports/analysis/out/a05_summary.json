@@ -1,0 +1,26 @@
+{
+  "main_track_end_days_opt_exp_pess": [
+    23,
+    30.5,
+    45
+  ],
+  "main_track_end_weeks_opt_exp_pess": [
+    4.6,
+    6.1,
+    9.0
+  ],
+  "if_step2_skipped_end_days_opt_exp_pess": [
+    19,
+    25.5,
+    38
+  ],
+  "myoware_end_weeks_opt_exp_pess": [
+    5.2,
+    7.1,
+    10.6
+  ],
+  "basis": {
+    "full_run_min": 6.741666666666666,
+    "screen_run_min": 1.0833333333333333
+  }
+}

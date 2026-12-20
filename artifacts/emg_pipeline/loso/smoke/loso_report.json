@@ -1,0 +1,254 @@
+{
+  "schema_version": 1,
+  "protocol": {
+    "type": "leave-one-subject-out",
+    "folds": [
+      1,
+      2
+    ],
+    "n_subjects": 20,
+    "smoke": true,
+    "fit_inside_fold": [
+      "per-subject calibration of train subjects",
+      "global calibration = median of the train-subject scales",
+      "StandardScaler (inside the model pipeline)",
+      "n_fit_windows subsample (knn/mlp/svm)"
+    ],
+    "test_subject_calibration": "fold global calibration (new-user scenario)",
+    "train_subject_calibration": "own scale from all of that subject's trials (fold-independent, cached)",
+    "label_rule": "classes_[argmax(predict_proba)] for every model",
+    "inner_cv": "none (no model or hyperparameter selection inside folds)",
+    "voting": {
+      "function": "recognizer.vote",
+      "n": 3,
+      "min_proba": 0.6,
+      "scope": "per trial",
+      "acc_voted_strict": "undecided windows (None) count as errors, as in train.evaluate",
+      "acc_voted_decided": "accuracy over decided windows only",
+      "coverage": "share of decided windows"
+    },
+    "summary_std": "sample std (ddof=1) across subjects"
+  },
+  "seed": 42,
+  "model_random_state": 42,
+  "sampling": "stratified",
+  "n_fit_windows": 15000,
+  "full_fit_models": [
+    "lda",
+    "rf"
+  ],
+  "rf_n_jobs_forced_to_1": true,
+  "n_jobs": 2,
+  "versions": {
+    "python": "3.11.9",
+    "numpy": "2.4.4",
+    "scipy": "1.17.1",
+    "pandas": "3.0.2",
+    "scikit-learn": "1.8.0",
+    "joblib": "1.5.3"
+  },
+  "models": {
+    "lda": {
+      "repr": "Pipeline(steps=[('standardscaler', StandardScaler()),\n                ('lineardiscriminantanalysis', LinearDiscriminantAnalysis())])",
+      "params": {
+        "memory": null,
+        "transform_input": null,
+        "verbose": false,
+        "standardscaler__copy": true,
+        "standardscaler__with_mean": true,
+        "standardscaler__with_std": true,
+        "lineardiscriminantanalysis__covariance_estimator": null,
+        "lineardiscriminantanalysis__n_components": null,
+        "lineardiscriminantanalysis__priors": null,
+        "lineardiscriminantanalysis__shrinkage": null,
+        "lineardiscriminantanalysis__solver": "svd",
+        "lineardiscriminantanalysis__store_covariance": false,
+        "lineardiscriminantanalysis__tol": 0.0001
+      }
+    }
+  },
+  "preprocessing": {
+    "FS": 1000,
+    "N_CHANNELS": 3,
+    "NOTCH_HZ": 50.0,
+    "NOTCH_Q": 30.0,
+    "BANDPASS_HZ": [
+      20.0,
+      450.0
+    ],
+    "BUTTER_ORDER": 4,
+    "TRANSIENT": 300,
+    "CALIB_PERCENTILE": 95.0,
+    "WINDOW": 200,
+    "STEP": 50,
+    "ZC_THRESHOLD": 0.02,
+    "SSC_THRESHOLD": 0.0005,
+    "AR_ORDER": 4,
+    "VOTE_N": 3,
+    "MIN_PROBA": 0.6
+  },
+  "global_calibration_per_fold": {
+    "1": [
+      0.19070355033948416,
+      0.1427674685254187,
+      0.37146676649880556
+    ],
+    "2": [
+      0.18644627327793434,
+      0.1427674685254187,
+      0.34478111073404416
+    ]
+  },
+  "own_calibration_per_subject": {
+    "1": [
+      0.13766167067101343,
+      0.12870380212373372,
+      0.32745449067300486
+    ],
+    "2": [
+      0.19070355033948416,
+      0.10233248439549343,
+      0.37146676649880556
+    ],
+    "3": [
+      0.11867103521400381,
+      0.10750079466217742,
+      0.21482272833184457
+    ],
+    "4": [
+      0.17537063228038388,
+      0.07365309653951675,
+      0.34478111073404416
+    ],
+    "5": [
+      0.2513083419501151,
+      0.15421245403287429,
+      0.29225221916701116
+    ],
+    "6": [
+      0.08623068645554541,
+      0.4244572186716869,
+      0.2395391995915439
+    ],
+    "7": [
+      0.19168793200643933,
+      0.41055258435083397,
+      0.21309484748629634
+    ],
+    "8": [
+      0.2414874610728171,
+      0.08373484722470984,
+      0.4158678997225143
+    ],
+    "9": [
+      0.18336888567391885,
+      0.10009497954024531,
+      0.7054341662120943
+    ],
+    "10": [
+      0.5049979961760959,
+      0.2748092061210412,
+      0.6227372251086692
+    ],
+    "11": [
+      0.23364654039106314,
+      0.1887958704907595,
+      0.7452907862235163
+    ],
+    "12": [
+      0.11797993328018701,
+      0.0932058953963241,
+      0.26482330287457123
+    ],
+    "13": [
+      0.37467627337335435,
+      0.315924422067239,
+      0.4319536799911523
+    ],
+    "14": [
+      0.1835238869716889,
+      0.1427674685254187,
+      0.2854476831133627
+    ],
+    "15": [
+      0.16869445559161966,
+      0.06345727285425079,
+      0.18816918524956822
+    ],
+    "16": [
+      0.2507204816668397,
+      0.19903305548882244,
+      0.4218366388555124
+    ],
+    "17": [
+      0.18644627327793434,
+      0.18268517545467572,
+      0.5772174929661581
+    ],
+    "18": [
+      0.20226026396262228,
+      0.14385784322271336,
+      0.4859864929844459
+    ],
+    "19": [
+      0.1584736501600439,
+      0.11946057765928274,
+      0.17461372553194388
+    ],
+    "20": [
+      0.38189949720271493,
+      0.090177174832344,
+      0.5690101239728658
+    ]
+  },
+  "trial_index_sha256": "120fe0cb646702bf08346c81f34af8af296375e709185238ddd37c6596fa108c",
+  "dataset": {
+    "n_trials": 500,
+    "n_windows": 40500,
+    "trials_per_subject": {
+      "1": 25,
+      "2": 25,
+      "3": 25,
+      "4": 25,
+      "5": 25,
+      "6": 25,
+      "7": 25,
+      "8": 25,
+      "9": 25,
+      "10": 25,
+      "11": 25,
+      "12": 25,
+      "13": 25,
+      "14": 25,
+      "15": 25,
+      "16": 25,
+      "17": 25,
+      "18": 25,
+      "19": 25,
+      "20": 25
+    }
+  },
+  "reference_old_subject_split": {
+    "old_report": "train_report_subject_split.json",
+    "old_held_out_subjects": [
+      1,
+      2,
+      16,
+      18
+    ],
+    "models": {
+      "lda": {
+        "old_subject_split_test_acc": 0.6683375104427736,
+        "loso_mean_acc_all_subjects": 0.6720987654320987,
+        "loso_window_pooled_acc_on_old_held_out": 0.6720987654320988,
+        "loso_mean_acc_on_old_held_out": 0.6720987654320987,
+        "loso_minus_old": 0.0037612549893251135
+      }
+    }
+  },
+  "known_limitations": [
+    "MLP early_stopping holds out 10% of the fit windows at random (overlapping windows of the same trials), so its stopping point is optimistic; this never touches the held-out subject.",
+    "Paired Wilcoxon tests are descriptive; no multiple-comparison correction."
+  ],
+  "runtime_seconds": 4.680562257766724
+}

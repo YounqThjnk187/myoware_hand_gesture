@@ -1,0 +1,19 @@
+{
+  "production": {
+    "path": "artifacts\\emg_pipeline\\gesture_model.joblib",
+    "model_name": "svm",
+    "training_scope": "all_valid_trials",
+    "n_fit_windows": 161514,
+    "n_support_vectors": 32294,
+    "file_mb": 10.25
+  },
+  "evaluation_only_benchmarked_on_pi": {
+    "path": "artifacts\\emg_pipeline\\evaluation_only\\gesture_model_eval_only.joblib",
+    "model_name": "svm",
+    "training_scope": "train_partition",
+    "n_fit_windows": 15000,
+    "n_support_vectors": 4882,
+    "file_mb": 1.56
+  },
+  "sv_ratio_production_over_eval": 6.61
+}

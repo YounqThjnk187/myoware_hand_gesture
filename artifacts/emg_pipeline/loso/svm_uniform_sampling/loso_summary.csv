@@ -1,0 +1,2 @@
+model,n_subjects,acc_mean,acc_std,acc_min,acc_max,acc_median,macro_f1_mean,macro_f1_std,macro_f1_min,macro_f1_max,macro_f1_median,n_subjects_acc_below_0.5,balanced_acc_mean,acc_voted_strict_mean,acc_voted_decided_mean,coverage_mean
+svm,20,0.635146,0.117186,0.432099,0.841462,0.652346,0.604268,0.127205,0.348829,0.842167,0.629039,1,0.635561,0.634208,0.646317,0.981072

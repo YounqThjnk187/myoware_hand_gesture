@@ -126,6 +126,11 @@ python -m emg_pipeline.train --models lda svm      # thêm SVM (chậm)
 python -m emg_pipeline.train --eval-model-out artifacts/emg_pipeline/gesture_model_eval.joblib  # lưu thêm model đánh giá
 python -m emg_pipeline.train --no-production       # hành vi cũ: chỉ lưu model đánh giá (fit trên train partition)
 
+# Đánh giá Leave-One-Subject-Out (chỉ đo, không ghi đè model/report) -> artifacts/emg_pipeline/loso/
+python -m emg_pipeline.evaluate_loso --smoke                       # 2 fold, LDA, dữ liệu con (vài giây)
+python -m emg_pipeline.evaluate_loso --n-jobs 10                   # 20 fold x 5 mô hình (~7 phút, 20 lõi)
+python -m emg_pipeline.evaluate_loso --models svm --sampling uniform --diag-predict-agreement --out-dir <dir>
+
 # Kiểm thử tự động (dữ liệu tổng hợp, không cần file .mat)
 python -m unittest discover -s tests -v
 
@@ -350,6 +355,20 @@ Ma trận nhầm lẫn của RF (hàng = thật, cột = dự đoán, đơn vị
 | KNN | 0,613 ± 0,049 | 0,628 | 0,621 | 0,633 |
 | RF | 0,704 ± 0,081 | 0,641 | 0,632 | 0,631 |
 | MLP | 0,642 ± 0,100 | 0,649 | 0,639 | 0,646 |
+
+**Người mới, Leave-One-Subject-Out (`evaluate_loso`)** – 20 fold, mỗi fold giữ 1 người, hiệu chuẩn toàn cục
+= trung vị 19 người train; mọi bước fit nằm trong fold; nhãn = argmax `predict_proba`; không CV nội bộ.
+Trung bình ± độ lệch chuẩn trên 20 người (`artifacts/emg_pipeline/loso/loso_summary.csv`):
+
+| Mô hình | Acc | Min acc | Macro F1 | Số người acc < 0,5 |
+|---|---|---|---|---|
+| LDA | 0,652 ± 0,124 | 0,467 | 0,610 ± 0,138 | 2 |
+| KNN | 0,628 ± 0,121 | 0,447 | 0,606 ± 0,128 | 4 |
+| RF | 0,664 ± 0,103 | 0,482 | 0,626 ± 0,126 | 3 |
+| MLP | 0,648 ± 0,124 | 0,412 | 0,616 ± 0,137 | 2 |
+| SVM | 0,637 ± 0,119 | 0,434 | 0,607 ± 0,129 | 3 |
+
+Không cặp mô hình nào khác biệt có ý nghĩa (Wilcoxon theo người, mọi p > 0,07, `loso_paired_tests.csv`).
 
 Nhận xét:
 - Khi đã có dữ liệu và hiệu chuẩn của người dùng, RF đạt ~92 %. Lỗi chủ yếu là Fist ↔ Middle+ring

@@ -1,0 +1,6 @@
+,pred_fist,pred_thumb,pred_rest,pred_finger,pred_middle_ring
+true_fist,105,340,9,0,356
+true_thumb,4,652,11,110,33
+true_rest,0,278,532,0,0
+true_finger,5,148,1,655,1
+true_middle_ring,32,0,0,0,778

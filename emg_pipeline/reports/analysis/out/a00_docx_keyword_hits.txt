@@ -1,0 +1,40 @@
+DS1_Dataset_Report.docx:4: Thuộc bộ dữ liệu hai phần DS1 và DS2 của Universidad Autónoma de Querétaro (México)
+DS1_Dataset_Report.docx:63: Butterworth bậc 2, thông dải 20–400 Hz (cấu hình Sallen-Key) trên từng kênh; lọc notch 60 Hz chống nhiễu lưới điện
+DS1_Dataset_Report.docx:78: Kênh 1
+DS1_Dataset_Report.docx:79: Flexor digitorum superficialis (cơ gấp nông các ngón)
+DS1_Dataset_Report.docx:82: Extensor digitorum (cơ duỗi các ngón)
+DS1_Dataset_Report.docx:84: Kênh 3
+DS1_Dataset_Report.docx:85: Flexor pollicis longus (cơ gập dài ngón cái)
+DS1_Dataset_Report.docx:88: Lưu ý: Bảng 3 trong chính bài báo ghi thứ tự khác (kênh 1 = flexor pollicis longus, kênh 3 = flexor digitorum superficialis). Cần kiểm chứng bằng dữ liệu thực trước khi kết luận về ý nghĩa sinh lý của từng kênh.
+DS1_Dataset_Report.docx:141: Chia cửa sổ chồng lấp: độ dài 200 ms (200 mẫu), chồng lấp 75%, tức bước trượt 50 mẫu (50 ms).
+DS1_Dataset_Report.docx:146: với L là độ dài tín hiệu, w là kích thước cửa sổ và s là bước trượt. Kết quả 87 cửa sổ × 2000 lần lặp = 174,000 cửa sổ, khớp với kích thước của EMG_S. Giá trị 75% trong bài báo là con số phù hợp để ra 87 cửa sổ; trang Kaggle ghi 80%, với 80% thì bước trượt là 40 mẫu và sẽ cho 108 cửa sổ mỗi lần lặp.
+DS1_Dataset_Report.docx:199: 200 ms (200 mẫu), chồng lấp 75%
+DS1_Dataset_Report.docx:200: 250 ms (375 mẫu), chồng lấp 80%
+DS1_Dataset_Report.docx:228: Chồng lấp cửa sổ
+DS1_Dataset_Report.docx:230: 75% (khớp với 87 cửa sổ và 174,000 cửa sổ)
+DS1_Dataset_Report.docx:250: Butterworth bậc 2 20–400 Hz và notch 60 Hz; Bảng 3 cũng nhắc tới tín hiệu thô, đã lọc thông dải
+DS1_Dataset_Report.docx:251: Coi tín hiệu là đã qua lọc analog 20–400 Hz và notch 60 Hz; chưa chuẩn hóa
+DS1_Dataset_Report.docx:258: Hệ thu chạy pin, có lọc analog và notch nên ít nhiễu; dữ liệu không chuẩn hóa để người dùng chủ động.
+DS1_Dataset_Report.docx:268: Cửa sổ chồng lấp cao làm các cửa sổ của cùng một lần lặp rất giống nhau; nếu chia train/test theo cửa sổ sẽ bị rò rỉ dữ liệu và đánh giá cao hơn thực tế.
+DS1_Dataset_Report.docx:271: Chia dữ liệu: chia theo lần lặp, và tốt hơn là theo người (subject-wise), để tránh rò rỉ giữa các cửa sổ chồng lấp.
+EMG_Pipeline_Results_Report.docx:64: Điểm cần xử lý: khoảng cách lớn giữa hai cách chia dữ liệu, bộ lọc notch cấu hình 50 Hz trong khi tín hiệu có đỉnh gần 60 Hz, và nhật ký log_trial_split.txt đã cũ so với train_report.json (xem mục 9).
+EMG_Pipeline_Results_Report.docx:114: Ảnh từng bước xử lý cho Mov1 trial 289 (Fist) và Mov3 trial 100 (Rest)
+EMG_Pipeline_Results_Report.docx:123: Còn 1994 lần lặp hợp lệ, mỗi lần lặp cho 81 cửa sổ.
+EMG_Pipeline_Results_Report.docx:135: Lọc notch
+EMG_Pipeline_Results_Report.docx:136: 50 Hz, Q = 30
+EMG_Pipeline_Results_Report.docx:139: Butterworth bậc 4, 20–450 Hz
+EMG_Pipeline_Results_Report.docx:148: 200 ms, bước 50 ms (chồng lấp 75%)
+EMG_Pipeline_Results_Report.docx:149: Tạo mẫu huấn luyện, 81 cửa sổ mỗi lần lặp
+EMG_Pipeline_Results_Report.docx:157: Số cửa sổ mỗi lần lặp là ⌊(4500 − 300 − 200) / 50⌋ + 1 = 81. Con số 87 của file EMG_S trong dataset gốc tính trên cả 4500 mẫu, trong khi pipeline này bỏ 300 mẫu quá độ.
+EMG_Pipeline_Results_Report.docx:163: Hình 2. Tín hiệu thô, Mov3 (Rest), trial 100, người 5.
+EMG_Pipeline_Results_Report.docx:165: Rest trial 100 có một xung lớn ở kênh 3 quanh giây thứ 4 (khoảng ±0.45 V), nhiều khả năng là nhiễu chuyển động. Kênh 1 của trial này có độ lệch DC cỡ −0.03 V, sẽ bị bước loại DC xử lý.
+EMG_Pipeline_Results_Report.docx:167: Tác dụng của bộ lọc khó thấy trong miền thời gian, nên ảnh này vẽ thêm phổ công suất Welch của tín hiệu trước và sau lọc. Các đường nét đứt đánh dấu tần số notch và hai cạnh dải thông.
+EMG_Pipeline_Results_Report.docx:170: Thông dải 20–450 Hz loại phần năng lượng dưới 20 Hz và trên khoảng 450 Hz (phổ sau lọc giảm mạnh gần 500 Hz).
+EMG_Pipeline_Results_Report.docx:171: Phổ kênh 3 có hai đỉnh nhọn gần 60 Hz và 180 Hz. Notch cấu hình 50 Hz không nằm trên các đỉnh này (xem mục 9).
+EMG_Pipeline_Results_Report.docx:176: Ở trial này RMS dao động quanh 0.5–1.2. Kênh 3 nằm dưới mức tham chiếu trong phần lớn lần lặp, tức trong trial này kênh 3 yếu hơn mức mạnh nhất (phân vị 95) của chính người đó.
+EMG_Pipeline_Results_Report.docx:184: Mỗi hàng là một đặc trưng, mỗi cột là một cửa sổ. Màu đỏ là cao hơn trung bình của chính đặc trưng đó, màu xanh là thấp hơn. Ví dụ ở kênh 3, các đặc trưng MDF, MNF và AR4 thay đổi mạnh quanh giây 3.7–4.0, đúng lúc RMS kênh 3 tăng lên. Điều này cho thấy đặc trưng bám theo tín hiệu. Bộ phân loại vẫn n
+EMG_Pipeline_Results_Report.docx:421: Notch 50 Hz trong khi dataset thu ở môi trường 60 Hz
+EMG_Pipeline_Results_Report.docx:422: Phổ kênh 3 có đỉnh gần 60 Hz và 180 Hz; bài báo gốc mô tả notch analog 60 Hz
+EMG_Pipeline_Results_Report.docx:423: Thử notch 60 Hz và so sánh F1; có thể kèm khử hài 180 Hz
+EMG_Pipeline_Results_Report.docx:430: Rest trial 100: xung ±0.45 V ở kênh 3
+EMG_Pipeline_Results_Report.docx:445: Thử notch 60 Hz và so sánh F1 theo cả hai cách chia dữ liệu.

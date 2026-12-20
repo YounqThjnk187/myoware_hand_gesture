@@ -1,0 +1,496 @@
+{
+  "schema_version": 1,
+  "protocol": {
+    "type": "leave-one-subject-out",
+    "folds": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15,
+      16,
+      17,
+      18,
+      19,
+      20
+    ],
+    "n_subjects": 20,
+    "smoke": false,
+    "fit_inside_fold": [
+      "per-subject calibration of train subjects",
+      "global calibration = median of the train-subject scales",
+      "StandardScaler (inside the model pipeline)",
+      "n_fit_windows subsample (knn/mlp/svm)"
+    ],
+    "test_subject_calibration": "fold global calibration (new-user scenario)",
+    "train_subject_calibration": "own scale from all of that subject's trials (fold-independent, cached)",
+    "label_rule": "classes_[argmax(predict_proba)] for every model",
+    "inner_cv": "none (no model or hyperparameter selection inside folds)",
+    "voting": {
+      "function": "recognizer.vote",
+      "n": 3,
+      "min_proba": 0.6,
+      "scope": "per trial",
+      "acc_voted_strict": "undecided windows (None) count as errors, as in train.evaluate",
+      "acc_voted_decided": "accuracy over decided windows only",
+      "coverage": "share of decided windows"
+    },
+    "summary_std": "sample std (ddof=1) across subjects"
+  },
+  "seed": 42,
+  "model_random_state": 42,
+  "sampling": "stratified",
+  "n_fit_windows": 15000,
+  "full_fit_models": [
+    "lda",
+    "rf"
+  ],
+  "rf_n_jobs_forced_to_1": true,
+  "n_jobs": 10,
+  "versions": {
+    "python": "3.11.9",
+    "numpy": "2.4.4",
+    "scipy": "1.17.1",
+    "pandas": "3.0.2",
+    "scikit-learn": "1.8.0",
+    "joblib": "1.5.3"
+  },
+  "models": {
+    "lda": {
+      "repr": "Pipeline(steps=[('standardscaler', StandardScaler()),\n                ('lineardiscriminantanalysis', LinearDiscriminantAnalysis())])",
+      "params": {
+        "memory": null,
+        "transform_input": null,
+        "verbose": false,
+        "standardscaler__copy": true,
+        "standardscaler__with_mean": true,
+        "standardscaler__with_std": true,
+        "lineardiscriminantanalysis__covariance_estimator": null,
+        "lineardiscriminantanalysis__n_components": null,
+        "lineardiscriminantanalysis__priors": null,
+        "lineardiscriminantanalysis__shrinkage": null,
+        "lineardiscriminantanalysis__solver": "svd",
+        "lineardiscriminantanalysis__store_covariance": false,
+        "lineardiscriminantanalysis__tol": 0.0001
+      }
+    },
+    "knn": {
+      "repr": "Pipeline(steps=[('standardscaler', StandardScaler()),\n                ('kneighborsclassifier', KNeighborsClassifier(n_neighbors=7))])",
+      "params": {
+        "memory": null,
+        "transform_input": null,
+        "verbose": false,
+        "standardscaler__copy": true,
+        "standardscaler__with_mean": true,
+        "standardscaler__with_std": true,
+        "kneighborsclassifier__algorithm": "auto",
+        "kneighborsclassifier__leaf_size": 30,
+        "kneighborsclassifier__metric": "minkowski",
+        "kneighborsclassifier__metric_params": null,
+        "kneighborsclassifier__n_jobs": null,
+        "kneighborsclassifier__n_neighbors": 7,
+        "kneighborsclassifier__p": 2,
+        "kneighborsclassifier__weights": "uniform"
+      }
+    },
+    "rf": {
+      "repr": "RandomForestClassifier(min_samples_leaf=2, n_estimators=150, n_jobs=-1,\n                       random_state=42)",
+      "params": {
+        "bootstrap": true,
+        "ccp_alpha": 0.0,
+        "class_weight": null,
+        "criterion": "gini",
+        "max_depth": null,
+        "max_features": "sqrt",
+        "max_leaf_nodes": null,
+        "max_samples": null,
+        "min_impurity_decrease": 0.0,
+        "min_samples_leaf": 2,
+        "min_samples_split": 2,
+        "min_weight_fraction_leaf": 0.0,
+        "monotonic_cst": null,
+        "n_estimators": 150,
+        "n_jobs": -1,
+        "oob_score": false,
+        "random_state": 42,
+        "verbose": 0,
+        "warm_start": false
+      }
+    },
+    "mlp": {
+      "repr": "Pipeline(steps=[('standardscaler', StandardScaler()),\n                ('mlpclassifier',\n                 MLPClassifier(early_stopping=True, hidden_layer_sizes=(64, 32),\n                               max_iter=300, random_state=42))])",
+      "params": {
+        "memory": null,
+        "transform_input": null,
+        "verbose": false,
+        "standardscaler__copy": true,
+        "standardscaler__with_mean": true,
+        "standardscaler__with_std": true,
+        "mlpclassifier__activation": "relu",
+        "mlpclassifier__alpha": 0.0001,
+        "mlpclassifier__batch_size": "auto",
+        "mlpclassifier__beta_1": 0.9,
+        "mlpclassifier__beta_2": 0.999,
+        "mlpclassifier__early_stopping": true,
+        "mlpclassifier__epsilon": 1e-08,
+        "mlpclassifier__hidden_layer_sizes": [
+          64,
+          32
+        ],
+        "mlpclassifier__learning_rate": "constant",
+        "mlpclassifier__learning_rate_init": 0.001,
+        "mlpclassifier__max_fun": 15000,
+        "mlpclassifier__max_iter": 300,
+        "mlpclassifier__momentum": 0.9,
+        "mlpclassifier__n_iter_no_change": 10,
+        "mlpclassifier__nesterovs_momentum": true,
+        "mlpclassifier__power_t": 0.5,
+        "mlpclassifier__random_state": 42,
+        "mlpclassifier__shuffle": true,
+        "mlpclassifier__solver": "adam",
+        "mlpclassifier__tol": 0.0001,
+        "mlpclassifier__validation_fraction": 0.1,
+        "mlpclassifier__verbose": false,
+        "mlpclassifier__warm_start": false
+      }
+    },
+    "svm": {
+      "repr": "Pipeline(steps=[('standardscaler', StandardScaler()),\n                ('svc', SVC(C=10, probability=True, random_state=42))])",
+      "params": {
+        "memory": null,
+        "transform_input": null,
+        "verbose": false,
+        "standardscaler__copy": true,
+        "standardscaler__with_mean": true,
+        "standardscaler__with_std": true,
+        "svc__C": 10,
+        "svc__break_ties": false,
+        "svc__cache_size": 200,
+        "svc__class_weight": null,
+        "svc__coef0": 0.0,
+        "svc__decision_function_shape": "ovr",
+        "svc__degree": 3,
+        "svc__gamma": "scale",
+        "svc__kernel": "rbf",
+        "svc__max_iter": -1,
+        "svc__probability": true,
+        "svc__random_state": 42,
+        "svc__shrinking": true,
+        "svc__tol": 0.001,
+        "svc__verbose": false
+      }
+    }
+  },
+  "preprocessing": {
+    "FS": 1000,
+    "N_CHANNELS": 3,
+    "NOTCH_HZ": 50.0,
+    "NOTCH_Q": 30.0,
+    "BANDPASS_HZ": [
+      20.0,
+      450.0
+    ],
+    "BUTTER_ORDER": 4,
+    "TRANSIENT": 300,
+    "CALIB_PERCENTILE": 95.0,
+    "WINDOW": 200,
+    "STEP": 50,
+    "ZC_THRESHOLD": 0.02,
+    "SSC_THRESHOLD": 0.0005,
+    "AR_ORDER": 4,
+    "VOTE_N": 3,
+    "MIN_PROBA": 0.6
+  },
+  "global_calibration_per_fold": {
+    "1": [
+      0.20154913322024748,
+      0.13488804802144475,
+      0.3708100982810238
+    ],
+    "2": [
+      0.20154913322024748,
+      0.15396903925930125,
+      0.3708100982810238
+    ],
+    "3": [
+      0.20154913322024748,
+      0.15396903925930125,
+      0.3708100982810238
+    ],
+    "4": [
+      0.20154913322024748,
+      0.15396903925930125,
+      0.3672404520266385
+    ],
+    "5": [
+      0.19234947302547384,
+      0.15396903925930125,
+      0.3708100982810238
+    ],
+    "6": [
+      0.20154913322024748,
+      0.13488804802144475,
+      0.3708100982810238
+    ],
+    "7": [
+      0.19234947302547384,
+      0.13488804802144475,
+      0.3708100982810238
+    ],
+    "8": [
+      0.19234947302547384,
+      0.15396903925930125,
+      0.3672404520266385
+    ],
+    "9": [
+      0.20154913322024748,
+      0.15396903925930125,
+      0.3672404520266385
+    ],
+    "10": [
+      0.19234947302547384,
+      0.13488804802144475,
+      0.3672404520266385
+    ],
+    "11": [
+      0.19234947302547384,
+      0.13488804802144475,
+      0.3672404520266385
+    ],
+    "12": [
+      0.20154913322024748,
+      0.15396903925930125,
+      0.3708100982810238
+    ],
+    "13": [
+      0.19234947302547384,
+      0.13488804802144475,
+      0.3672404520266385
+    ],
+    "14": [
+      0.20154913322024748,
+      0.15396903925930125,
+      0.3708100982810238
+    ],
+    "15": [
+      0.20154913322024748,
+      0.15396903925930125,
+      0.3708100982810238
+    ],
+    "16": [
+      0.19234947302547384,
+      0.13488804802144475,
+      0.3672404520266385
+    ],
+    "17": [
+      0.20154913322024748,
+      0.13488804802144475,
+      0.3672404520266385
+    ],
+    "18": [
+      0.19234947302547384,
+      0.13488804802144475,
+      0.3672404520266385
+    ],
+    "19": [
+      0.19234947302547384,
+      0.13488804802144475,
+      0.3708100982810238
+    ],
+    "20": [
+      0.19234947302547384,
+      0.15396903925930125,
+      0.3672404520266385
+    ]
+  },
+  "own_calibration_per_subject": {
+    "1": [
+      0.1549609382773982,
+      0.19586023073289144,
+      0.3082510432513891
+    ],
+    "2": [
+      0.19234947302547384,
+      0.08893824575118649,
+      0.3672404520266385
+    ],
+    "3": [
+      0.11434386769724122,
+      0.10162040600828648,
+      0.21635940500337517
+    ],
+    "4": [
+      0.16301171707217985,
+      0.06559726717963366,
+      0.3708100982810238
+    ],
+    "5": [
+      0.2726084376226994,
+      0.12875540791644283,
+      0.2556025122326896
+    ],
+    "6": [
+      0.07433873691528865,
+      0.3556847277387058,
+      0.2708935364719641
+    ],
+    "7": [
+      0.20797026112184433,
+      0.3489616393559685,
+      0.2300423925646524
+    ],
+    "8": [
+      0.20460762460793205,
+      0.08168897597063451,
+      0.4044843077666626
+    ],
+    "9": [
+      0.16117038216682536,
+      0.07445304656190736,
+      0.595978699148639
+    ],
+    "10": [
+      0.4604018783622376,
+      0.2588807659175427,
+      0.5628925357463842
+    ],
+    "11": [
+      0.23872153860951115,
+      0.19171750166347468,
+      0.7005255479905927
+    ],
+    "12": [
+      0.1231943909997892,
+      0.09959121848866993,
+      0.232403353696197
+    ],
+    "13": [
+      0.39163754119649746,
+      0.33093775079675986,
+      0.45626203945258137
+    ],
+    "14": [
+      0.15554330872074787,
+      0.12119170437653928,
+      0.2991192377946962
+    ],
+    "15": [
+      0.18977796953300005,
+      0.0752556149939805,
+      0.20169382581856185
+    ],
+    "16": [
+      0.26057015888466317,
+      0.2034100455999424,
+      0.3910148772882155
+    ],
+    "17": [
+      0.15714676927277926,
+      0.16579361272666637,
+      0.5286378253185198
+    ],
+    "18": [
+      0.22236458517798613,
+      0.15912780415960734,
+      0.48052030215240893
+    ],
+    "19": [
+      0.20154913322024748,
+      0.15396903925930125,
+      0.1537205950363758
+    ],
+    "20": [
+      0.35572042669443116,
+      0.13488804802144475,
+      0.5548792365305177
+    ]
+  },
+  "trial_index_sha256": "120fe0cb646702bf08346c81f34af8af296375e709185238ddd37c6596fa108c",
+  "dataset": {
+    "n_trials": 1994,
+    "n_windows": 161514,
+    "trials_per_subject": {
+      "1": 99,
+      "2": 100,
+      "3": 96,
+      "4": 100,
+      "5": 100,
+      "6": 100,
+      "7": 101,
+      "8": 100,
+      "9": 100,
+      "10": 98,
+      "11": 101,
+      "12": 100,
+      "13": 101,
+      "14": 100,
+      "15": 100,
+      "16": 100,
+      "17": 100,
+      "18": 100,
+      "19": 100,
+      "20": 98
+    }
+  },
+  "reference_old_subject_split": {
+    "old_report": "train_report_subject_split.json",
+    "old_held_out_subjects": [
+      1,
+      2,
+      16,
+      18
+    ],
+    "models": {
+      "lda": {
+        "old_subject_split_test_acc": 0.6683375104427736,
+        "loso_mean_acc_all_subjects": 0.6521858754075837,
+        "loso_window_pooled_acc_on_old_held_out": 0.6852625390637087,
+        "loso_mean_acc_on_old_held_out": 0.6851773911959097,
+        "loso_minus_old": -0.016151635035189904
+      },
+      "knn": {
+        "old_subject_split_test_acc": 0.628144435161979,
+        "loso_mean_acc_all_subjects": 0.6278875298433093,
+        "loso_window_pooled_acc_on_old_held_out": 0.6398403415947276,
+        "loso_mean_acc_on_old_held_out": 0.6396866816311261,
+        "loso_minus_old": -0.0002569053186697312
+      },
+      "rf": {
+        "old_subject_split_test_acc": 0.6409232958940562,
+        "loso_mean_acc_all_subjects": 0.6642816047525009,
+        "loso_window_pooled_acc_on_old_held_out": 0.6643460503109626,
+        "loso_mean_acc_on_old_held_out": 0.6643948746726525,
+        "loso_minus_old": 0.0233583088584447
+      },
+      "mlp": {
+        "old_subject_split_test_acc": 0.6486896252978124,
+        "loso_mean_acc_all_subjects": 0.648468513886536,
+        "loso_window_pooled_acc_on_old_held_out": 0.6563631300473406,
+        "loso_mean_acc_on_old_held_out": 0.6562869435091657,
+        "loso_minus_old": -0.00022111141127634237
+      },
+      "svm": {
+        "old_subject_split_test_acc": null,
+        "loso_mean_acc_all_subjects": 0.6368846911902075,
+        "loso_window_pooled_acc_on_old_held_out": 0.6411708283053312,
+        "loso_mean_acc_on_old_held_out": 0.6411045641601197,
+        "loso_minus_old": null
+      }
+    }
+  },
+  "known_limitations": [
+    "MLP early_stopping holds out 10% of the fit windows at random (overlapping windows of the same trials), so its stopping point is optimistic; this never touches the held-out subject.",
+    "Paired Wilcoxon tests are descriptive; no multiple-comparison correction."
+  ],
+  "runtime_seconds": 404.4849555492401
+}

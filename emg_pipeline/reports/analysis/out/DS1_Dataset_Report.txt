@@ -1,0 +1,281 @@
+
+BÁO CÁO DATASET
+DS1 – Tín hiệu sEMG nhận dạng cử chỉ bàn tayở điều kiện lực không đổi (DS1_EMG_SIGNALS_AVERAGE)
+Thuộc bộ dữ liệu hai phần DS1 và DS2 của Universidad Autónoma de Querétaro (México)
+Mục
+Nội dung
+Nguồn dữ liệu
+Kaggle: cinthyazuniga/ds1-emg-signals-average
+Bài báo gốc
+Zúñiga-Castillo C.A. và cs., "Surface EMG Datasets for Hand Gesture Recognition Under Constant and Three-Level Force Conditions", Data 2025, 10(12), 194. doi:10.3390/data10120194 (xuất bản 22/11/2025)
+Tệp tham chiếu trong dự án
+Document/SurfaceEMGDatasetsforHan GestureRecognitio UnderConstantandThreeLevelForceConditions.pdf
+Ngày lập báo cáo
+09/12/2026
+Căn cứ
+Trang Kaggle của dataset, bài báo Data Descriptor, và tài liệu mô tả đi kèm dataset
+
+
+1. Tổng quan
+Bài báo giới thiệu hai bộ dữ liệu điện cơ bề mặt (sEMG) bổ sung cho nhau, dùng cho nhận dạng cử chỉ bàn tay. Dữ liệu thu từ 40 tình nguyện viên khỏe mạnh (18–40 tuổi), chia thành hai nhóm độc lập, mỗi nhóm 20 người. Mỗi bộ gồm năm cử chỉ, ghi bằng ba cảm biến lưỡng cực đặt trên cẳng tay thuận, dùng hệ thu chạy pin.
+DS1: tần số lấy mẫu 1000 Hz, mọi lần lặp ở một mức lực vừa không đổi (constant moderate force). 20 người × 5 cử chỉ × 20 lần lặp = 2000 lần lặp.
+DS2: tần số lấy mẫu 1500 Hz, ba mức lực (thấp, vừa, cao). 20 người khác, khoảng 30 lần lặp mỗi cử chỉ. Còn lại 2863 lần lặp hợp lệ trên 3000 dự kiến.
+Báo cáo này tập trung vào DS1, là phần dữ liệu đang dùng trong dự án nhận dạng cử chỉ từ sEMG 3 kênh. DS2 được trình bày ngắn gọn ở mục so sánh để làm rõ bối cảnh.
+1.1. Mục đích sử dụng
+Huấn luyện và đánh giá thuật toán học máy cho nhận dạng cử chỉ dựa trên sEMG.
+Dùng làm chuẩn so sánh (benchmark) cho điều khiển chi giả, thiết bị hỗ trợ và phục hồi chức năng.
+Cung cấp cả dữ liệu thô lẫn dữ liệu đã chia cửa sổ, nên người dùng có thể tự chọn phương pháp phân đoạn, lọc số và trích xuất đặc trưng.
+Tần số lấy mẫu đủ cao để hạ mẫu (downsample) khi so sánh với phần cứng thương mại.
+1.2. Thông tin chung trên Kaggle
+Thuộc tính
+Giá trị
+Tên dataset
+DS1_EMG_SIGNALS_AVERAGE (DS1 sEMG Signals with average strength)
+Tác giả
+Cinthya Zuniga và 2 cộng tác viên
+Dung lượng / số tệp
+808.67 MB; 28 tệp (7 tệp .mat và 20 tệp .tdms, cộng tệp mô tả)
+Usability
+9.38
+Giấy phép
+Kaggle ghi CC0 (Public Domain); bài báo ghi CC-BY 4.0 (xem mục 8)
+Tần suất cập nhật
+Never
+Tag
+Classification, Beginner, Multimodal, Neural Networks, Feature Extraction
+Lượt xem / tải (tính đến 08/12/2026)
+Khoảng 946 lượt xem; 121 lượt tải; 0 bình luận
+
+2. Quy trình thu nhận dữ liệu
+2.1. Đối tượng thí nghiệm
+Toàn bộ hai bộ dữ liệu: 40 người (26 nam, 14 nữ), 18–40 tuổi; 36 người thuận tay phải, 4 người thuận tay trái.
+DS1: 20 người; bài báo không công bố bảng giới tính và tuổi riêng từng người cho DS1 (chỉ có bảng này cho DS2).
+Tiêu chí khỏe mạnh: không có bệnh lý thần kinh, cơ xương khớp hoặc da liễu ảnh hưởng đến vận động cẳng tay hoặc tiếp xúc điện cực – da.
+Quy trình được Ủy ban Đạo đức Khoa Kỹ thuật, Universidad Autónoma de Querétaro phê duyệt (mã CEAIFI-030-2024-TL, năm 2024); mọi người tham gia ký đồng ý bằng văn bản; dữ liệu đã ẩn danh.
+2.2. Thiết bị và điện cực
+Thành phần
+Mô tả
+Mạch điều hòa tín hiệu
+3 bo mạch in (PCB) tự thiết kế, cấp nguồn bằng pin sạc
+Bộ thu dữ liệu (DAQ)
+National Instruments USB-6002; giao diện LabVIEW cho phép cấu hình tần số lấy mẫu, thời lượng, lưu tệp và xem trực tiếp 3 kênh
+Lọc analog
+Butterworth bậc 2, thông dải 20–400 Hz (cấu hình Sallen-Key) trên từng kênh; lọc notch 60 Hz chống nhiễu lưới điện
+Điện cực
+Ag/AgCl tròn, ướt, ECG T-718 AMBIDERM (3.2 × 3.8 cm), có gel; da được lau cồn trước khi dán
+Bố trí
+6 điện cực thành 3 cặp lưỡng cực theo khuyến nghị SENIAM, điện cực thứ 7 làm tham chiếu ở vùng xương cổ tay; vị trí cơ xác định bằng cách sờ khi làm cử chỉ đơn giản
+Giảm nhiễu
+Bỏ vật kim loại/điện tử, máy tính chạy pin
+Phần mềm
+NI LabVIEW 2021 (thu), MATLAB 2023a (tiền xử lý), Python 3.10.18 (đặc trưng, định dạng dữ liệu)
+
+2.3. Ba kênh đo
+Bảng 1. Ánh xạ kênh theo mục 2 của bài báo (khớp với thứ tự mô tả trên Kaggle: cẳng tay trước, cẳng tay sau, xương quay trước)
+Kênh
+Cơ được đo
+Chức năng chính
+Kênh 1
+Flexor digitorum superficialis (cơ gấp nông các ngón)
+Gập khớp MCP và PIP của ngón 2–5
+Kênh 2
+Extensor digitorum (cơ duỗi các ngón)
+Duỗi các đốt gần trên xương bàn tay
+Kênh 3
+Flexor pollicis longus (cơ gập dài ngón cái)
+Gập ngón cái ở khớp DIP và MCP
+
+Lưu ý: Bảng 3 trong chính bài báo ghi thứ tự khác (kênh 1 = flexor pollicis longus, kênh 3 = flexor digitorum superficialis). Cần kiểm chứng bằng dữ liệu thực trước khi kết luận về ý nghĩa sinh lý của từng kênh.
+2.4. Giao thức thu DS1
+Người tham gia ngồi theo tư thế chuẩn, cẳng tay đặt ở độ cao khuỷu tay.
+Mỗi cử chỉ được thực hiện riêng, 20 lần lặp, ở mức lực vừa không đổi; có tín hiệu âm thanh báo bắt đầu và kết thúc.
+Cứ 5 lần lặp nghỉ 50 s để tránh mỏi cơ và kiểm tra trực quan chất lượng tín hiệu.
+Mỗi cử chỉ lưu ra tệp riêng, nên mỗi người có 5 tệp; bộ phát hành gộp thành một tệp .tdms cho mỗi người.
+Tệp thô .tdms chứa cả đoạn nghỉ; bản đã xử lý chỉ giữ đoạn có ích dài 4.5 s (4500 mẫu) mỗi lần lặp.
+3. Các cử chỉ
+Bảng 2. Cử chỉ của DS1 và DS2
+Chỉ số
+DS1
+DS2
+Mov1
+Nắm tay (gập tất cả các ngón)
+Nắm tay (gập tất cả các ngón)
+Mov2
+Gập ngón cái
+Gập đồng thời ngón cái và ngón trỏ
+Mov3
+Nghỉ (rest)
+Gập ngón giữa và ngón áp út
+Mov4
+Duỗi tất cả các ngón
+Duỗi tất cả các ngón
+Mov5
+Gập ngón giữa và ngón áp út
+Nghỉ (rest)
+
+Tác giả nhấn mạnh rằng chỉ số Mov1–Mov5 không tương đương giữa DS1 và DS2, đặc biệt vị trí của cử chỉ nghỉ. Ở DS1, cử chỉ nhãn 3 là nghỉ. Ở DS1 ngón cái chạm gốc ngón út, còn ở DS2 chạm đầu ngón út nên kích hoạt cơ mạnh hơn. Bộ cử chỉ được chọn để có các mức kích hoạt cơ khác nhau và tránh các cử chỉ thông thường dễ gây hiểu nhầm ý định người dùng.
+4. Cấu trúc dữ liệu DS1
+Bảng 3. Các tệp trong DS1
+Tệp
+Nội dung
+Kích thước (lần lặp × kênh × mẫu)
+EMG_DB.mat
+Tín hiệu của 20 người; cứ 400 lần lặp là một cử chỉ (Mov1 đến Mov5)
+2000 × 3 × 4500 (≈121.5 MB)
+EMG_S.mat
+Tín hiệu đã chia cửa sổ
+174,000 × 3 × 200
+Mov1.mat – Mov5.mat
+Mỗi tệp một cử chỉ, gồm 20 người × 20 lần lặp
+400 × 3 × 4500
+Labels.mat (Window Label Gestures)
+Nhãn từng cửa sổ, mã one-hot, các cử chỉ được mã hóa từ 0 đến 4
+Một nhãn cho mỗi cửa sổ
+P1.tdms – P20.tdms
+Dữ liệu thô của từng người, gồm mọi cử chỉ, có đánh dấu các lần lặp hợp lệ
+Theo từng người
+
+Mỗi lần lặp dài 4500 mẫu, tương ứng 4.5 s ở 1000 Hz. Tổng 2000 lần lặp hợp lệ, không bị loại lần lặp nào ở DS1.
+5. Tiền xử lý và chia cửa sổ
+Cắt bỏ các đoạn nghỉ ở đầu và cuối, chỉ giữ 4.5 s có ích trên mỗi lần lặp.
+Chia cửa sổ chồng lấp: độ dài 200 ms (200 mẫu), chồng lấp 75%, tức bước trượt 50 mẫu (50 ms).
+Không chuẩn hóa: giá trị là điện áp thô đo tại đầu ra điện cực sau khuếch đại và lọc; người dùng tự chuẩn hóa.
+Tệp DS1 không đi kèm đặc trưng tính sẵn (AAV, MAV chỉ được cung cấp ở DS2).
+Số cửa sổ trên mỗi lần lặp:
+N = ⌊(L − w) / s⌋ + 1 = ⌊(4500 − 200) / 50⌋ + 1 = 87
+với L là độ dài tín hiệu, w là kích thước cửa sổ và s là bước trượt. Kết quả 87 cửa sổ × 2000 lần lặp = 174,000 cửa sổ, khớp với kích thước của EMG_S. Giá trị 75% trong bài báo là con số phù hợp để ra 87 cửa sổ; trang Kaggle ghi 80%, với 80% thì bước trượt là 40 mẫu và sẽ cho 108 cửa sổ mỗi lần lặp.
+6. Thống kê điện áp thô của DS1
+Bảng 4. Thống kê điện áp thô theo cử chỉ (Table 1 của bài báo; mỗi cử chỉ gồm 400 lần lặp của 20 người)
+Cử chỉ (nhãn)
+Trung bình
+Lớn nhất
+Nhỏ nhất
+1 – Nắm tay
+−0.0032
+0.4498
+−0.4255
+2 – Gập ngón cái
+−0.0042
+0.6529
+−0.7277
+3 – Nghỉ
+−0.0040
+0.3250
+−0.3605
+4 – Duỗi các ngón
+−0.0042
+0.8209
+−0.7080
+5 – Gập ngón giữa và áp út
+−0.0044
+0.5168
+−0.5083
+
+Giá trị trung bình xấp xỉ −0.004 ở mọi cử chỉ, tức có một độ lệch DC nhỏ. Biên độ đỉnh lớn nhất ở cử chỉ duỗi các ngón (0.82), và đáng chú ý là cử chỉ nghỉ vẫn có đỉnh 0.33–0.36, nên tín hiệu nghỉ không phải là nhiễu phẳng. Đơn vị bài báo không nêu rõ (điện áp thô, nhiều khả năng là volt).
+7. So sánh DS1 và DS2
+Bảng 5. So sánh hai bộ dữ liệu
+Đặc điểm
+DS1
+DS2
+Số người
+20
+20 (nhóm khác)
+Tần số lấy mẫu
+1000 Hz
+1500 Hz
+Mức lực
+Một mức vừa, không đổi
+Ba mức: thấp, vừa, cao (tự cảm nhận, không có lực kế)
+Lần lặp
+20 mỗi cử chỉ; 100 mỗi người
+10 mỗi mức lực mỗi cử chỉ; 30 mỗi cử chỉ; 150 mỗi người
+Tổng lần lặp hợp lệ
+2000
+2863 (loại 137 do nhiễu hoặc lỗi thu)
+Độ dài lần lặp giữ lại
+4.5 s = 4500 mẫu
+6 s = 9000 mẫu
+Cửa sổ
+200 ms (200 mẫu), chồng lấp 75%
+250 ms (375 mẫu), chồng lấp 80%
+Số cửa sổ / lần lặp
+87
+116
+Tổng số cửa sổ
+174,000
+332,108
+Đặc trưng sẵn
+Không
+AAV và MAV cho từng cửa sổ và kênh
+Cách tổ chức tệp
+Gộp cả người vào mỗi tệp Mov; mỗi người một tệp .tdms
+Mỗi người một thư mục riêng, mỗi cử chỉ một tệp
+Ghi chú
+Không loại lần lặp nào
+Người 1 và 2 không có cử chỉ nghỉ (120 lần lặp)
+
+8. Các điểm không nhất quán giữa các nguồn
+Khi so sánh trang Kaggle, bài báo và tệp mô tả đi kèm, có các điểm lệch cần lưu ý khi viết báo cáo hoặc dùng dữ liệu:
+Bảng 6. Các điểm lệch giữa các nguồn
+Nội dung
+Kaggle / tệp mô tả
+Bài báo
+Cách xử lý đề xuất
+Giấy phép
+CC0 (Public Domain)
+CC-BY 4.0
+Ghi nguồn tác giả và trích dẫn bài báo; coi CC-BY 4.0 là điều kiện an toàn
+Chồng lấp cửa sổ
+80%
+75% (khớp với 87 cửa sổ và 174,000 cửa sổ)
+Dùng 75%, bước trượt 50 mẫu
+Vị trí cử chỉ nghỉ
+Mô tả EMG_DB nói tới "gesture 5 (rest)"; danh sách cử chỉ lại đặt rest là số 3
+Rest là Mov3 ở DS1, Mov5 ở DS2
+Dùng Mov3 = Rest cho DS1 (khớp với ghi chú dự án)
+Thứ tự kênh
+Cẳng tay trước, cẳng tay sau, xương quay trước
+Mục 2: FDS, ED, FPL. Bảng 3: FPL, ED, FDS
+Kiểm chứng bằng dữ liệu trước khi gắn tên cơ cho kênh
+Thời lượng mỗi lần thu
+Cắt 2.25 s đầu và cuối, giữ 4.5 s
+Bảng 3: 8 s (2 s nghỉ đầu, 1 s nghỉ cuối). Mục 3: nghỉ 1 s, gập 8 s, nghỉ 2 s. Hình 4: 1 s, 2 s, 8 s, 6 s
+Chỉ dựa vào con số 4.5 s hữu ích (đồng nhất ở cả ba nguồn)
+Mức lực
+"Average force"
+Constant moderate force
+Dùng "lực vừa không đổi"
+Mô tả lọc
+"Chỉ lọc analog"
+Butterworth bậc 2 20–400 Hz và notch 60 Hz; Bảng 3 cũng nhắc tới tín hiệu thô, đã lọc thông dải
+Coi tín hiệu là đã qua lọc analog 20–400 Hz và notch 60 Hz; chưa chuẩn hóa
+
+9. Đánh giá
+9.1. Ưu điểm
+Quy mô khá lớn so với dữ liệu sEMG 3 kênh: 2000 lần lặp và 174,000 cửa sổ.
+Có đủ ba dạng dữ liệu: thô (.tdms), theo cử chỉ/người (.mat) và đã chia cửa sổ có nhãn.
+Quy trình thu chuẩn hóa: cùng tư thế, cùng thiết bị, điện cực theo SENIAM, có nghỉ giữa các lần lặp để giảm mỏi cơ.
+Hệ thu chạy pin, có lọc analog và notch nên ít nhiễu; dữ liệu không chuẩn hóa để người dùng chủ động.
+Tệp .tdms đánh dấu lần lặp hợp lệ, cho phép tự phân đoạn lại.
+Có tài liệu công bố trên tạp chí Data (MDPI, truy cập mở) và có phê duyệt đạo đức.
+9.2. Hạn chế
+Chỉ người trẻ khỏe mạnh (18–40 tuổi), nên chưa tổng quát hóa được cho người bệnh, người lớn tuổi hoặc người cụt chi; cần kiểm chứng và tinh chỉnh trên dữ liệu bệnh nhân trước khi dùng lâm sàng.
+Chỉ có 5 cử chỉ, không đủ cho các cử chỉ phức tạp hoặc tinh tế.
+Chỉ có 3 cơ ngoại lai của cẳng tay; không đo cơ nội tại bàn tay, nên khó phân biệt các cử chỉ có mẫu cơ ngoại lai giống nhau.
+Ở DS1 chỉ có một mức lực, nên không đánh giá được độ bền vững khi lực thay đổi (cần DS2).
+Phân bố nam/nữ không đều (26 nam, 14 nữ trên toàn bộ hai bộ dữ liệu).
+Thiết bị và phần mềm thu tự chế (PCB riêng, LabVIEW), có thể khó tái lập ở nơi khác; không phù hợp trực tiếp với dữ liệu dạng vòng đeo tay (bracelet).
+Cửa sổ chồng lấp cao làm các cửa sổ của cùng một lần lặp rất giống nhau; nếu chia train/test theo cửa sổ sẽ bị rò rỉ dữ liệu và đánh giá cao hơn thực tế.
+Mô tả trong tài liệu có một số điểm không nhất quán (xem mục 8).
+10. Khuyến nghị khi dùng DS1
+Chia dữ liệu: chia theo lần lặp, và tốt hơn là theo người (subject-wise), để tránh rò rỉ giữa các cửa sổ chồng lấp.
+Nhãn cử chỉ: dùng bảng cử chỉ của DS1 (Mov3 = Rest); không dùng chung chỉ số với DS2.
+Chuẩn hóa: dữ liệu chưa chuẩn hóa và có độ lệch DC nhỏ; nên chuẩn hóa theo người hoặc theo kênh trong pipeline.
+Cửa sổ: nếu dùng EMG_S thì 200 mẫu (200 ms) ở 1000 Hz; nếu cần cửa sổ khác thì tự cắt lại từ EMG_DB hoặc Mov1–Mov5.
+Tên kênh: kiểm chứng ánh xạ kênh–cơ bằng dữ liệu trước khi dùng tên cơ trong báo cáo.
+Trích dẫn: trích dẫn bài báo Data 2025, 10, 194 và ghi nguồn Kaggle.
+Tài liệu tham khảo
+Zúñiga-Castillo, C.A.; Anaya-Mosqueda, V.A.; Rendón-Caballero, N.M.; Aviles, M.; Álvarez-Alvarado, J.M.; Gómez-Loenzo, R.A.; Rodríguez-Reséndiz, J. Surface EMG Datasets for Hand Gesture Recognition Under Constant and Three-Level Force Conditions. Data 2025, 10, 194. https://doi.org/10.3390/data10120194
+Kaggle – DS1_EMG_SIGNALS_AVERAGE: https://www.kaggle.com/datasets/cinthyazuniga/ds1-emg-signals-average
+Hermens, H.J.; Merletti, R.; Freriks, B. (Eds.) European Activities on Surface ElectroMyoGraphy (SENIAM); Roessingh Research and Development: Torino, Italy, 1996.
+Atzori, M.; Müller, H. The Ninapro Database: A Resource for sEMG Naturally Controlled Robotic Hand Prosthetics. EMBC 2015.

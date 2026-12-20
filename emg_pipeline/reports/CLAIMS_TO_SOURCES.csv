@@ -1,0 +1,103 @@
+id,section,claim,value,label,source,locator
+C01,TT/1.3,LOSO acc mean range over 5 models,0.628-0.664,Đo được,artifacts/emg_pipeline/loso/loso_summary.csv,acc_mean
+C02,TT/1.3,LOSO acc SD across subjects range,0.103-0.124,Đo được,artifacts/emg_pipeline/loso/loso_summary.csv,acc_std
+C03,TT/1.3,LOSO lowest subject acc range over models,0.412-0.482,Đo được,artifacts/emg_pipeline/loso/loso_summary.csv,acc_min
+C04,TT/1.3,Smallest pairwise Wilcoxon p (kNN vs RF acc; RF better 13/20),0.0759,Đo được,artifacts/emg_pipeline/loso/loso_paired_tests.csv,model_a=knn model_b=rf metric=acc
+C05,TT/1.3,Variance share of per-subject acc: subject / model / residual,0.855 / 0.012 / 0.133,Đo được,emg_pipeline/reports/analysis/out/a01_summary.json,subjects.variance_share
+C06,TT/1.3,Fist->Middle+ring rate range over models,0.359-0.503,Đo được,emg_pipeline/reports/analysis/out/a01_confusion_pairs_per_model.csv,true=fist pred=middle_ring
+C07,1.3,Middle+ring->Fist rate range,0.297-0.375,Đo được,emg_pipeline/reports/analysis/out/a01_confusion_pairs_per_model.csv,true=middle_ring pred=fist
+C08,1.3,Thumb->Finger and Finger->Thumb rate ranges,0.132-0.171 / 0.143-0.168,Đo được,emg_pipeline/reports/analysis/out/a01_confusion_pairs_per_model.csv,thumb/finger rows
+C09,1.3,Thumb->Rest and Rest->Thumb rate ranges,0.125-0.198 / 0.082-0.129,Đo được,emg_pipeline/reports/analysis/out/a01_confusion_pairs_per_model.csv,thumb/rest rows
+C10,1.3,Fist->Finger rate range in LOSO,0.026-0.037,Đo được,emg_pipeline/reports/analysis/out/a01_confusion_pairs_per_model.csv,true=fist pred=finger
+C11,1.3,Pooled recall ranges Fist / Thumb / Rest / Finger / Mid+ring,0.409-0.556 / 0.492-0.583 / 0.840-0.906 / 0.752-0.774 / 0.530-0.637,Đo được,emg_pipeline/reports/analysis/out/a01_recall_pooled.csv,all
+C12,TT/1.3,Subjects with class collapse (recall<0.10 in >=3/5 models),9/20 (S2 S4 S8 S9 S11 S15 S18 S19 S20),Đo được,emg_pipeline/reports/analysis/out/a06_summary.json,subjects_with_collapse
+C13,1.3,Collapse per class: Fist 5 / Thumb 4 / Finger 1 / Mid+ring 1,5/4/1/1,Đo được,emg_pipeline/reports/analysis/out/a06_summary.json,collapses_per_class
+C14,1.3,Mean acc subjects with vs without collapse,0.597 / 0.686,Đo được,emg_pipeline/reports/analysis/out/a06_summary.json,mean_acc_subjects_with(out)_collapse
+C15,1.3,S11 LDA recall Fist / Thumb / Finger,0.91 / 0.00 / 0.95,Đo được,artifacts/emg_pipeline/loso/loso_per_subject.csv,model=lda subject=11
+C16,TT/1.4,Own/global calibration ratio range over subjects and channels,0.369-2.637,Đo được,emg_pipeline/reports/analysis/out/a02_summary.json,ratio_own_over_global_min/max_per_channel
+C17,1.4,Subjects off by >x1.5 / >x2 on any channel,15/20 and 8/20,Đo được,emg_pipeline/reports/analysis/out/a02_summary.json,n_subjects_any_channel_off_by_more_than_*
+C18,TT/1.4,Spearman mean|log2 ratio| vs LOSO acc (mean 5 models),rho=0.09 p=0.71,Đo được,emg_pipeline/reports/analysis/out/a02_summary.json,correlations
+C19,Bước 2,Spearman mean|log2 ratio| vs Rest recall,rho=-0.007 p=0.98,Đo được,emg_pipeline/reports/analysis/out/a02_summary.json,correlations
+C20,1.3,Global calibration per fold range per channel,ch1 0.192-0.202; ch2 0.135-0.154; ch3 0.367-0.371,Đo được,emg_pipeline/reports/analysis/out/a01_summary.json,global_calibration_per_fold_range
+C21,TT/Bước 1,Raw mean PSD minimum in 50-80 Hz (analog notch of DS1),65/66/65 Hz; -24.8/-22.3/-24.6 dB vs 40 Hz,Đo được,emg_pipeline/reports/analysis/out/a03_summary.json,raw_mean_psd_min_50_80hz
+C22,TT/Bước 1,Current notch 50 Hz attenuation at 50 Hz,-6.3/-6.3/-6.1 dB,Đo được,emg_pipeline/reports/analysis/out/a03_summary.json,current_notch50_attenuation_db_at_50hz
+C23,Bước 1,Rest-trial mean PSD prominence at 60 Hz (raw) ch1/ch2/ch3,-0.37 / 13.48 / 6.04 dB,Đo được,emg_pipeline/reports/analysis/out/a03_summary.json,prominence_db.raw.rest_trials_mean_psd.60
+C24,Bước 1,Rest-trial prominence at 120 Hz (raw),5.21 / 4.23 / 2.74 dB,Đo được,emg_pipeline/reports/analysis/out/a03_summary.json,prominence_db.raw.rest_trials_mean_psd.120
+C25,1.3/Bước 1,Rest-trial prominence at 180 Hz (raw),0.13 / 0.39 / 0.21 dB,Đo được,emg_pipeline/reports/analysis/out/a03_summary.json,prominence_db.raw.rest_trials_mean_psd.180
+C26,Bước 1,Share of trials with 60 Hz line >6 dB per channel,0.3% / 19.4% / 10.4%,Đo được,emg_pipeline/reports/analysis/out/a03_summary.json,share_trials_prom60_gt_6db_per_channel
+C27,TT/Bước 1,Rest line (60±2+120±2 Hz) power share: S11 ch3 / S14 ch2 / S13 ch2 / S10 ch3 / S19 ch3 / S12 ch2,0.550 / 0.506 / 0.390 / 0.235 / 0.192 / 0.155,Đo được,emg_pipeline/reports/analysis/out/a03_per_subject_line_noise_and_spikes.csv,rest_line60_120_power_share_ch*
+C28,Bước 1,Typical (baseline) rest line power share,~0.02,Đo được,emg_pipeline/reports/analysis/out/a03_per_subject_line_noise_and_spikes.csv,median of other subjects
+C29,Bước 1,Spearman rest line share vs Rest recall,rho=-0.27 p=0.25,Đo được,emg_pipeline/reports/analysis/out/a03_summary.json,spearman_rest_line_share_vs_rest_recall
+C30,1.4,Filtered power share 400-450 Hz,4.1% / 3.2% / 2.9%,Đo được,emg_pipeline/reports/analysis/out/a03_summary.json,filtered_energy_share_400_450hz_per_channel
+C31,1.4,Trials with max window RMS >5x / >10x median,13 / 1 of 1994,Đo được,emg_pipeline/reports/analysis/out/a03_qc_by_class.csv,n_spike_gt5 / n_spike_gt10
+C32,1.4,Rest trial 100 spike ratio ch3 vs Rest p95,2.48 vs 2.17,Đo được,emg_pipeline/reports/analysis/out/a03_summary.json; a03_qc_by_class.csv,rest_trial_100; spike_p95
+C33,1.4,Spearman spike rate vs LOSO acc,rho=-0.30 p=0.20,Đo được,emg_pipeline/reports/analysis/out/a03_summary.json,spearman_spike_rate_vs_loso_acc
+C34,1.4/Bước 7,Edge ratio medians; trials with edge<0.5 (start/end),0.94-1.14; 1 / 2,Đo được,emg_pipeline/reports/analysis/out/a03_qc_by_class.csv,edge_* columns
+C35,1.3,Mov3 trial 100 belongs to subject 6 (old report said 5),6,Đo được,csv_data/tdms/trial_index.csv; Document/EMG_Pipeline_Results_Report.docx,row mov=3 trial=100; docx line 163 (analysis/out/EMG_Pipeline_Results_Report.txt)
+C36,1.3,Old report: 60 and 180 Hz peaks on ch3 (single trial),claim,Đo được (trích),Document/EMG_Pipeline_Results_Report.docx,line 171 of analysis/out/EMG_Pipeline_Results_Report.txt
+C37,TT/1.3,Pi evaluate_model.py accuracy (predict),0.898388,Đo được,artifacts/emg_pipeline/Pi_deployment_result.txt,line 64
+C38,TT/1.3,PC predict() / argmax-proba accuracy on trial-split test; disagreement,0.898388 / 0.899409; 149/32319 = 0.46%,Đo được,emg_pipeline/reports/analysis/out/a04_summary.json,acc_predict; acc_argmax_proba; disagree_rate
+C39,1.3,LOSO SVM predict!=argmax mean (min-max); other models,2.07% (0.60-6.54%); 0,Đo được,emg_pipeline/reports/analysis/out/a01_summary.json,svm_predict_vs_argmax_disagree
+C40,1.3,Trial-split SVM voted strict / decided / coverage,0.9073 / 0.9210 / 0.9851,Đo được,emg_pipeline/reports/analysis/out/a04_summary.json,acc_voted_*; coverage
+C41,1.3,LOSO decided-strict gap and coverage range,1.1-2.9 pts; 0.959-0.984,Đo được,artifacts/emg_pipeline/loso/loso_summary.csv,acc_voted_*_mean; coverage_mean
+C42,1.3,LDA LOSO strict vs window acc,0.648 vs 0.652,Đo được,artifacts/emg_pipeline/loso/loso_summary.csv,model=lda
+C43,TT/1.4,Production SVM: fit windows / SVs / MB,161514 / 32294 / 10.25,Đo được,emg_pipeline/reports/analysis/out/a07_summary.json,production
+C44,1.4,Eval-only SVM (Pi accuracy model): fit windows / SVs / MB; SV ratio,15000 / 4882 / 1.56; 6.61,Đo được,emg_pipeline/reports/analysis/out/a07_summary.json,evaluation_only_benchmarked_on_pi
+C45,TT/1.4,Pi benchmark predict() latency mean / P99 / RSS (production bundle 10.245 MB),7.542 ms / 7.881 ms / 145.92 MiB,Đo được,artifacts/emg_pipeline/Pi_deployment_result.txt,lines 4 50 56 59; DS1_Research_Kit_v1.1/standalone/benchmark.py:14
+C46,1.4,Benchmark uses predict() on a random vector,code,Đo được,DS1_Research_Kit_v1.1/standalone/benchmark.py,lines 23-36
+C47,1.3,Trial split acc/F1/voted per model,see Bảng 1,Đo được,artifacts/emg_pipeline/train_report.json,evaluation.models
+C48,1.3,Old subject split acc/F1/CV per model (4 models),see Bảng 1,Đo được,artifacts/emg_pipeline/train_report_subject_split.json,lda/knn/rf/mlp
+C49,1.3,LOSO per-model mean/SD/min/max/median acc and F1; # below 0.5,see Bảng 1,Đo được,artifacts/emg_pipeline/loso/loso_summary.csv,all
+C50,1.3,Gap trial minus LOSO acc,LDA 0.090; kNN 0.237; RF 0.254; MLP 0.248; SVM 0.263,Đo được,emg_pipeline/reports/analysis/out/a01_before_after.csv,gap_trial_minus_loso_acc
+C51,1.3,LOSO minus old subject split acc,-0.016 / 0.000 / +0.023 / 0.000,Đo được,emg_pipeline/reports/analysis/out/a01_before_after.csv,loso_minus_old_subject_acc
+C52,1.3,Ranks: trial acc / trial CV F1 / old subject / LOSO acc / LOSO F1,see text,Đo được,emg_pipeline/reports/analysis/out/a01_before_after.csv,rank_* columns
+C53,1.3,F1 minus acc on LOSO,-0.022 to -0.042,Đo được,emg_pipeline/reports/analysis/out/a01_before_after.csv,f1_minus_acc_loso
+C54,1.3,RF minus SVM acc and p,+0.027; p=0.123,Đo được,artifacts/emg_pipeline/loso/loso_paired_tests.csv,rf/svm acc
+C55,1.3,LDA vs RF and MLP p-values (acc and F1),>=0.546,Đo được,artifacts/emg_pipeline/loso/loso_paired_tests.csv,model_a=lda
+C56,1.3,Worst-3 subjects per model with acc,see table,Đo được,emg_pipeline/reports/analysis/out/a01_summary.json,subjects.worst3
+C57,1.3,Error share from worst-3 subjects; mean without worst-3,21.9-23.3%; 0.658-0.696,Đo được,emg_pipeline/reports/analysis/out/a01_summary.json,subjects.concentration
+C58,1.3,Spearman between models' per-subject acc mean (min-max),0.82 (0.76-0.91),Đo được,emg_pipeline/reports/analysis/out/a01_summary.json,spearman_between_models
+C59,1.3,Subject mean acc over models S19 / S13,0.461 / 0.806,Đo được,emg_pipeline/reports/analysis/out/a01_summary.json,subject_mean_acc_over_models
+C60,1.3,Subjects <0.5 in >=3 models,S19 (4) S11 (3) S18 (3),Đo được,emg_pipeline/reports/analysis/out/a01_summary.json,n_models_below_0.5_per_subject
+C61,1.3,Rest recall mean over models S12 / S1 / S11 / S18,0.175 / 0.507 / 0.655 / 0.736,Đo được,emg_pipeline/reports/analysis/out/a02_calibration_ratio_per_subject.csv,rest_recall_mean_5_models
+C62,1.3,Old RF subject split: Fist recall 0.36 with 29% to Finger; Rest recall 0.77,0.359 / 0.289 / 0.772,Đo được,artifacts/emg_pipeline/train_report_subject_split.json; Document/EMG_Pipeline_Results_Report.docx,rf.confusion_matrix; docx line 372
+C63,1.2,SVM stratified vs uniform acc and p,0.637 vs 0.635; p=0.67,Đo được,artifacts/emg_pipeline/loso/svm_uniform_sampling/loso_per_subject.csv; emg_pipeline/reports/analysis/out/a01_summary.json,gates.null_svm_stratified_vs_uniform
+C64,1.2,trial_index.csv SHA-256,120fe0cb...108c,Đo được,artifacts/emg_pipeline/loso/loso_report.json,trial_index_sha256
+C65,1.2,Pre-existing files unchanged by Bước 0,41/42 (README.md changed intentionally),Đo được,emg_pipeline/reports/analysis/out/a08_hash_check_vs_before_step0.csv,all rows
+C66,1.2,Unit tests pass,20/20,Đo được,emg_pipeline/reports/analysis/out/a08_unittest.txt,tail
+C67,1.2,Bước 0 files untracked; README +19 lines; PDF modified before Bước 0,git,Đo được,emg_pipeline/reports/analysis/out/a08_git_state.txt,all
+C68,1.3,Two identical runs with same seed,identical,Đo được trong phiên (artifact đã xóa),conversation log of Bước 0,cần chạy lại để có artifact
+C69,1.4,Windows per trial 87 (full) / 81 (after transient); overlap 75%; 80% -> 108 windows,87 / 81 / 0.75 / 108,Đo được,emg_pipeline/reports/analysis/out/a01_summary.json; Document/DS1_Dataset_Report.docx,windows_per_trial; docx line 146
+C70,1.4,Channel-muscle mapping conflict (paper text vs Table 3),claim,Đo được (trích),Document/DS1_Dataset_Report.docx,lines 78-88 of analysis/out/DS1_Dataset_Report.txt
+C71,Bước 1,DS1 analog filters 20-400 Hz and notch 60 Hz (Mexico),claim,Đo được (trích),Document/DS1_Dataset_Report.docx,lines 4 63 251 of analysis/out/DS1_Dataset_Report.txt
+C72,1.1,Pipeline functions and config lines,code,Đo được,emg_pipeline/config.py; processing.py; train.py; recognizer.py; dataset.py; predict.py,config.py:20-57; train.py:45-151; predict.py:143-146; recognizer.py:11
+C73,1.4,MLP early_stopping by window,code,Đo được,emg_pipeline/train.py,line 51
+C74,1.4,Internal CV on 10k subsample used only for model selection,code,Đo được,emg_pipeline/train.py,lines 130-139 and main() selection
+C75,2.0,Null SD per subject / max |diff|,0.0302 / 0.0630,Đo được,emg_pipeline/reports/analysis/out/a01_summary.json,gates.null_svm_stratified_vs_uniform
+C76,2.0,SD of per-subject diff between models median (min-max),0.0686 (0.0435-0.0851),Đo được,emg_pipeline/reports/analysis/out/a01_summary.json,gates.model_pair_sd_of_per_subject_diff
+C77,2.0,SE of mean diff n=20 / n=16; MDE (alpha .05 power .8),0.0153 / 0.0172; 0.043 / 0.048,Đo được (tính),emg_pipeline/reports/analysis/out/a01_summary.json,gates.n20 / gates.n16
+C78,2.0,Sign test threshold one-sided p<.05,15/20 (p=0.021); 12/16 (p=0.038),Đo được (tính),emg_pipeline/reports/analysis/out/a01_summary.json,gates.n20 / gates.n16
+C79,2.0,P(subject improves | effect X); expected improved; P(>=13); P(>=15); paired z power at X (n=20),0.669; 13.4; 0.670; 0.305; 0.498,Đo được (tính),emg_pipeline/reports/analysis/out/a09_gate_power.json,n20
+C80,2.0,Same for n=16 with X=0.035,0.695; 11.1; P(>=11) 0.643; power 0.532,Đo được (tính),emg_pipeline/reports/analysis/out/a09_gate_power.json,n16
+C81,2.0,Gate thresholds X / Y / Z1 / Z2 / non-inferiority,0.03 (0.035) / 13/20 (11/16) / 0.06 / 0.03 / -0.015,Suy luận (từ C75-C80),emg_pipeline/reports/STATUS_AND_ROADMAP.md,2.0 item 5
+C82,2.1,Full LOSO runtime 5 models n_jobs=10,404.5 s,Đo được,artifacts/emg_pipeline/loso/loso_report.json,runtime_seconds
+C83,2.1,Wall share per model RF/SVM/MLP/LDA/kNN,339.5 / 48.7 / 10.9 / 3.9 / 1.5 s,Đo được (phân bổ),emg_pipeline/reports/analysis/out/a01_timing.csv,wall_share_estimate_s
+C84,2.1,Screening run without RF,~65 s,Đo được (phân bổ),emg_pipeline/reports/analysis/out/a01_timing.csv,sum of lda knn mlp svm shares
+C85,2.1,SVM task time per fold (15k),22.4 s mean,Đo được,emg_pipeline/reports/analysis/out/a01_timing.csv,svm mean
+C86,2.2,Feature cache time,2.2 s,Đo được,artifacts/emg_pipeline/loso/loso_run.log,line 5
+C87,2.3,Per-step machine time and runs,see table,Suy luận (tính từ C82-C84),emg_pipeline/reports/analysis/out/a05_timeline.csv,machine_time
+C88,2.3,Main track end days opt/exp/pess; weeks,23 / 30.5 / 45; 4.6 / 6.1 / 9.0,Suy luận,emg_pipeline/reports/analysis/out/a05_summary.json,main_track_end_*
+C89,2.3,If step 2 reduced: end days,19 / 25.5 / 38,Suy luận,emg_pipeline/reports/analysis/out/a05_summary.json,if_step2_skipped_end_days_opt_exp_pess
+C90,2.3,MyoWare track end weeks,5.2 / 7.1 / 10.6,Suy luận,emg_pipeline/reports/analysis/out/a05_summary.json,myoware_end_weeks_opt_exp_pess
+C91,Bước 5,Nested SVM grid cost 960 fits x 22 s,5.9 h CPU; ~35 min at 10 jobs,Suy luận (tính từ C85),emg_pipeline/reports/STATUS_AND_ROADMAP.md,Bước 5 item 6
+C92,Bước 1,IIR notch time constant Q/(pi f0) at 60 Hz,0.16 s = 160 samples < TRANSIENT 300,Suy luận (tính),emg_pipeline/config.py,lines 26 29
+C93,2.3,UART need 12 B x 1000/s x 10 bit = 120 kbit/s > 115200,120000 bit/s,Suy luận (tính),user description of firmware,—
+C94,2.3,Uno 10-bit ADC at 5 V resolution,4.9 mV,Suy luận (tính),—,—
+C95,2.3,DS1 Rest RMS ~0.02-0.04 V (old report),0.02-0.04 V,Đo được (trích),Document/EMG_Pipeline_Results_Report.docx,line 164 of analysis/out/EMG_Pipeline_Results_Report.txt
+C96,Bước 2,Calibration session k=3: 15 trials x 4.5 s,~1.1 min of signal,Suy luận (tính),emg_pipeline/config.py,dataset trial length 4500 samples at FS 1000
+C97,1.3,README says production is RF and LDA generalises best for new users,claim to correct,Đo được (trích),emg_pipeline/README.md,section 5 (Kết quả) notes
+C98,1.3,Production bundle model_name svm (README says RF),svm,Đo được,artifacts/emg_pipeline/train_report.json; emg_pipeline/reports/analysis/out/a07_summary.json,production.model_name
+C99,1.2,Old subject split held-out subjects,S1 S2 S16 S18,Đo được,artifacts/emg_pipeline/loso/loso_report.json,reference_old_subject_split.old_held_out_subjects
+C100,Bước 1,Only S15 ch3 shows a 180 Hz line,2.93 dB,Đo được,emg_pipeline/reports/analysis/out/a03_per_subject_line_noise_and_spikes.csv,prom180_ch3_db
+C101,1.3,Trial split SVM Fist->Mid+ring 12.7% and Mid+ring->Fist 11.7% (old report),12.7% / 11.7%,Đo được (trích),Document/EMG_Pipeline_Results_Report.docx,line 297 of analysis/out/EMG_Pipeline_Results_Report.txt
+C102,1.3,Platt scaling of SVC(probability=True) need not preserve argmax of decision_function,mechanism,Suy luận (tài liệu scikit-learn),emg_pipeline/train.py,line 52 (SVC probability=True)
